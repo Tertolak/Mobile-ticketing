@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/passly_models.dart';
+import '../services/api_service.dart';
 import 'adminpage.dart';
 import 'homepage.dart';
 
@@ -35,7 +36,7 @@ class _LoginPageState extends State<LoginPage> {
     super.dispose();
   }
 
-  void _handleLogin() {
+  Future<void> _handleLogin() async {
     final username = _loginUsernameController.text.trim();
     final password = _loginPasswordController.text.trim();
 
@@ -46,45 +47,39 @@ class _LoginPageState extends State<LoginPage> {
       return;
     }
 
-    AccountUser? matched;
-    for (final acc in widget.store.accounts) {
-      if (acc.role == _role &&
-          acc.usernameOrEmail.toLowerCase() == username.toLowerCase() &&
-          acc.password == password) {
-        matched = acc;
-        break;
-      }
-    }
 
-    if (matched != null) {
+    try {
+      final matched = await ApiService.login(
+        username: username,
+        password: password,
+        role: _role,
+      );
+
       widget.store.currentUserName = matched.name;
       widget.store.currentUserEmail = matched.usernameOrEmail;
       widget.store.currentUserRole = matched.role;
-    } else if (_role == 'user') {
-      widget.store.currentUserName = username;
-      widget.store.currentUserEmail = username;
-      widget.store.currentUserRole = 'user';
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Username atau password admin tidak cocok.')),
-      );
-      return;
-    }
 
-    if (_role == 'admin') {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (_) => AdminPage(store: widget.store)),
-      );
-    } else {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (_) => HomePage(store: widget.store)),
+      if (!mounted) return;
+
+      if (_role == 'admin') {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (_) => AdminPage(store: widget.store)),
+        );
+      } else {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (_) => HomePage(store: widget.store)),
+        );
+      }
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.message)),
       );
     }
   }
-
-  void _handleRegister() {
+    Future<void> _handleRegister() async {
     final name = _registerNameController.text.trim();
     final email = _registerEmailController.text.trim();
     final password = _registerPasswordController.text.trim();
@@ -96,30 +91,36 @@ class _LoginPageState extends State<LoginPage> {
       return;
     }
 
-    final newUserId = 'USR-${DateTime.now().millisecondsSinceEpoch}';
-    final created = AccountUser(
-      id: newUserId,
-      name: name,
-      usernameOrEmail: email,
-      password: password,
-      role: 'user',
-    );
 
-    widget.store.accounts.add(created);
-    widget.store.currentUserName = created.name;
-    widget.store.currentUserEmail = created.usernameOrEmail;
-    widget.store.currentUserRole = 'user';
+    try {
+      final created = await ApiService.register(
+        name: name,
+        username: email,
+        password: password,
+      );
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Akun user "$name" berhasil dibuat!')),
-    );
+      widget.store.accounts.add(created);
+      widget.store.currentUserName = created.name;
+      widget.store.currentUserEmail = created.usernameOrEmail;
+      widget.store.currentUserRole = 'user';
 
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(builder: (_) => HomePage(store: widget.store)),
-    );
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Akun user "$name" berhasil dibuat!')),
+      );
+
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => HomePage(store: widget.store)),
+      );
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.message)),
+      );
+    } 
   }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(

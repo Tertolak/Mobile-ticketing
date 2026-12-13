@@ -20,6 +20,34 @@ class _HomePageState extends State<HomePage> {
   final _searchController = TextEditingController();
   String _selectedCategory = 'All';
   String _selectedSubCategory = 'all';
+  bool _loadingEvents = true;
+
+    @override
+  void initState() {
+    super.initState();
+    _loadEvents();
+  }
+
+  Future<void> _loadEvents() async {
+    try {
+      final events = await ApiService.fetchEvents();
+      if (!mounted) return;
+
+      setState(() {
+        widget.store.events
+          ..clear()
+          ..addAll(events);
+        _loadingEvents = false;
+      });
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() => _loadingEvents = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.message)),
+      );
+    }
+  }
+
 
   @override
   void dispose() {
@@ -83,7 +111,7 @@ class _HomePageState extends State<HomePage> {
                 onPressed: () async {
                   await Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (_) => const CartPage()),
+                   MaterialPageRoute(builder: (_) => CartPage(store: widget.store)),
                   );
                   setState(() {});
                 },
@@ -189,24 +217,29 @@ class _HomePageState extends State<HomePage> {
               ],
             ),
           ),
-          Expanded(
-            child: events.isEmpty
-                ? const Center(
-                    child: Text('Acara tidak ditemukan.', style: TextStyle(color: Colors.white60)),
-                  )
-                : GridView.builder(
-                    padding: const EdgeInsets.all(14),
-                    gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                      maxCrossAxisExtent: 260,
-                      childAspectRatio: 0.62,
-                      crossAxisSpacing: 14,
-                      mainAxisSpacing: 14,
-                    ),
-                    itemCount: events.length,
-                    itemBuilder: (context, index) => _buildPosterCard(events[index]),
-                  ),
+                  Expanded(
+            child: _loadingEvents
+                ? const Center(child: CircularProgressIndicator())
+                : events.isEmpty
+                    ? const Center(
+                        child: Text(
+                          'Acara tidak ditemukan.',
+                          style: TextStyle(color: Colors.white60),
+                        ),
+                      )
+                    : GridView.builder(
+                        padding: const EdgeInsets.all(14),
+                        gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                          maxCrossAxisExtent: 260,
+                          childAspectRatio: 0.62,
+                          crossAxisSpacing: 14,
+                          mainAxisSpacing: 14,
+                        ),
+                        itemCount: events.length,
+                        itemBuilder: (context, index) => _buildPosterCard(events[index]),
+                      ),
           ),
-        ],
+        ]
       ),
     );
   }
@@ -229,27 +262,13 @@ class _HomePageState extends State<HomePage> {
 
   Widget _buildPosterCard(EventItem event) {
     return GestureDetector(
-      onTap: () async {
+                 onTap: () async {
         await Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (_) => Scaffold(
-              backgroundColor: const Color(0xFF120A22),
-              appBar: AppBar(
-                backgroundColor: const Color(0xFF1E1238),
-                foregroundColor: Colors.white,
-                title: Text(event.title),
-              ),
-              body: Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Text(
-                    '${event.date} • ${event.location}',
-                    style: const TextStyle(color: Colors.white70),
-                    textAlign: TextAlign.center,
-                  ),
-                ),
-              ),
+            builder: (_) => EventDetailPage(
+              event: event,
+              store: widget.store,
             ),
           ),
         );

@@ -19,20 +19,32 @@ class _PaymentPageState extends State<PaymentPage> {
   String _selectedBank = 'BCA';
   bool _submitting = false;
 
-  Future<void> _confirmPayment() async {
+    Future<void> _confirmPayment() async {
     setState(() => _submitting = true);
-    final order = await ApiService.submitOrder(
-      store: widget.store,
-      paymentMethod: _paymentMethod,
-      bankName: _paymentMethod == 'VA' ? _selectedBank : null,
-    );
-    if (!mounted) return;
-    setState(() => _submitting = false);
 
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(builder: (_) => ConfirmPage(order: order, store: widget.store)),
-    );
+    try {
+      final order = await ApiService.submitOrder(
+        store: widget.store,
+        paymentMethod: _paymentMethod,
+        bankName: _paymentMethod == 'VA' ? _selectedBank : null,
+      );
+
+      if (!mounted) return;
+
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (_) => ConfirmPage(order: order, store: widget.store),
+        ),
+      );
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.message)),
+      );
+    } finally {
+      if (mounted) setState(() => _submitting = false);
+    }
   }
 
   @override
