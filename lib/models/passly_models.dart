@@ -29,8 +29,8 @@ class TicketTier {
 class EventItem {
   final String id;
   final String title;
-  final String category; // 'Entertainment' atau 'Sport'
-  final String subCategory; // 'bioskop', 'konser', 'f1', 'fifa', 'tennis'
+  final String category;
+  final String subCategory; 
   final String location;
   final String date;
   final String posterPath;
@@ -96,10 +96,10 @@ class OrderRecord {
 
 class PasslyStore {
   String currentUserName = 'Nisa';
-  String currentUserRole = 'user'; // 'user' atau 'admin'
+  String currentUserRole = 'user'; 
   String currentUserEmail = 'nisa@passly.id';
 
-  // --- TAMBAHAN DAFTAR AKUN (ADMIN & USER) ---
+ 
   final List<AccountUser> accounts = [
     const AccountUser(
       id: 'Admin1',
