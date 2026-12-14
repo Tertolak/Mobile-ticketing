@@ -1,73 +1,219 @@
 import 'package:flutter/material.dart';
-import '../models/passly_models.dart';
 import '../services/api_service.dart';
+import '../services/ticket/qr_ticket.dart';
+import 'homepage.dart';
+import 'loginpage.dart';
 
-class ProfilePage extends StatelessWidget {
-  final PasslyStore store;
+class ProfilePage extends StatefulWidget {
+  const ProfilePage({super.key});
 
-  const ProfilePage({super.key, required this.store});
+  @override
+  State<ProfilePage> createState() => _ProfilePageState();
+}
+
+class _ProfilePageState extends State<ProfilePage> {
+  @override
+  void initState() {
+    super.initState();
+    _refreshTickets();
+  }
+
+  Future<void> _refreshTickets() async {
+    await PasslyApiService.instance.fetchUserTickets();
+    if (mounted) setState(() {});
+  }
 
   @override
   Widget build(BuildContext context) {
+    final api = PasslyApiService.instance;
+    final user = api.currentUser;
+    final tickets = api.issuedTickets;
+
+    final displayName = user?.name.isNotEmpty == true
+        ? user!.name
+        : (user?.username.isNotEmpty == true ? user!.username : 'Passly Guest');
+    final displayEmail =
+        user?.email.isNotEmpty == true ? user!.email : 'user@passly.id';
+    final isVerified = user?.isEmailVerified ?? tickets.isNotEmpty;
+
     return Scaffold(
-      backgroundColor: const Color(0xFF120A22),
+      backgroundColor: const Color(0xFF120826),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF1E1238),
+        backgroundColor: const Color(0xFF1D0D3B),
         foregroundColor: Colors.white,
-        title: const Text('Profil & Riwayat Tiket', style: TextStyle(fontWeight: FontWeight.bold)),
+        title: const Text(
+          'Passly • Profile & QR Tickets',
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
+        ),
+        actions: [
+          IconButton(
+            onPressed: _refreshTickets,
+            icon: const Icon(Icons.refresh),
+            tooltip: 'Refresh QR Tickets',
+          ),
+        ],
       ),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(20),
         children: [
           Container(
             padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(color: const Color(0xFF1E1238), borderRadius: BorderRadius.circular(16)),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            decoration: BoxDecoration(
+              color: const Color(0xFF211042),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: Colors.white12),
+            ),
+            child: Row(
               children: [
-                Text(store.currentUserName, style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
-                const SizedBox(height: 4),
-                Text(store.currentUserEmail, style: const TextStyle(color: Colors.white60, fontSize: 13)),
-                const SizedBox(height: 6),
-                Text('Role: ${store.currentUserRole.toUpperCase()}', style: const TextStyle(color: Colors.purpleAccent, fontSize: 12)),
+                CircleAvatar(
+                  radius: 26,
+                  backgroundColor: const Color(0xFF7C3AED),
+                  child: Text(
+                    displayName.substring(0, 1).toUpperCase(),
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        displayName,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        displayEmail,
+                        style: const TextStyle(
+                          color: Colors.white70,
+                          fontSize: 12.5,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Row(
+                        children: [
+                          Icon(
+                            isVerified
+                                ? Icons.verified_user
+                                : Icons.mail_outline,
+                            size: 14,
+                            color: isVerified
+                                ? const Color(0xFF34D399)
+                                : Colors.white54,
+                          ),
+                          const SizedBox(width: 5),
+                          Text(
+                            isVerified
+                                ? 'Email Terverifikasi'
+                                : 'Belum Verifikasi Email',
+                            style: TextStyle(
+                              color: isVerified
+                                  ? const Color(0xFF6EE7B7)
+                                  : Colors.white54,
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
               ],
             ),
           ),
-          const SizedBox(height: 18),
-          const Text('Riwayat Pesanan', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15)),
-          const SizedBox(height: 10),
-          if (store.orders.isEmpty)
-            const Text('Belum ada transaksi tiket.', style: TextStyle(color: Colors.white60))
-          else
-            ...store.orders.map((o) {
-              return Container(
-                margin: const EdgeInsets.only(bottom: 10),
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(color: const Color(0xFF1E1238), borderRadius: BorderRadius.circular(14)),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(o.orderCode, style: const TextStyle(color: Colors.purpleAccent, fontWeight: FontWeight.bold)),
-                        Text(o.status, style: const TextStyle(color: Colors.greenAccent, fontSize: 12)),
-                      ],
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Metode: ${o.paymentMethod}${o.bankName != null ? " (${o.bankName})" : ""} • ${o.vaOrQrCode}',
-                      style: const TextStyle(color: Colors.white70, fontSize: 12),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Total: ${ApiService.formatRupiah(o.totalAmount)}',
-                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-                    ),
-                  ],
+          const SizedBox(height: 22),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text(
+                'TIKET & QR CODE SAYA',
+                style: TextStyle(
+                  color: Colors.white70,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w800,
                 ),
+              ),
+              Text(
+                '${tickets.length} tiket',
+                style: const TextStyle(color: Colors.white54, fontSize: 12),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          if (tickets.isEmpty)
+            Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: const Color(0xFF211042),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: Colors.white10),
+              ),
+              child: Column(
+                children: [
+                  const Icon(
+                    Icons.qr_code_scanner,
+                    color: Colors.white38,
+                    size: 40,
+                  ),
+                  const SizedBox(height: 10),
+                  const Text(
+                    'Belum ada tiket QR yang diterbitkan.',
+                    style: TextStyle(
+                      color: Colors.white70,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 14,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  ElevatedButton(
+                    onPressed: () {
+                      Navigator.pushReplacement(
+                        context,
+                        MaterialPageRoute(builder: (_) => const HomePage()),
+                      );
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF7C3AED),
+                      foregroundColor: Colors.white,
+                    ),
+                    child: const Text('Cari Event Tiket'),
+                  ),
+                ],
+              ),
+            )
+          else
+            ...tickets.map((t) => PasslyQrTicketCard(ticket: t)),
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            onPressed: () {
+              api.logout();
+              Navigator.pushAndRemoveUntil(
+                context,
+                MaterialPageRoute(builder: (_) => const LoginPage()),
+                (route) => false,
               );
-            }),
+            },
+            icon: const Icon(Icons.logout),
+            label: const Text('Keluar / Ganti Akun'),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: Colors.white70,
+              side: const BorderSide(color: Colors.white24),
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+          ),
         ],
       ),
     );

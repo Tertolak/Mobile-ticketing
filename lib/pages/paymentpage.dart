@@ -1,147 +1,416 @@
-// ignore_for_file: deprecated_member_use
-
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../models/passly_models.dart';
 import '../services/api_service.dart';
 import 'confirmpage.dart';
 
 class PaymentPage extends StatefulWidget {
-  final PasslyStore store;
-
-  const PaymentPage({super.key, required this.store});
+  const PaymentPage({super.key});
 
   @override
   State<PaymentPage> createState() => _PaymentPageState();
 }
 
+enum _PayMethod { qr, virtualAccount }
+
 class _PaymentPageState extends State<PaymentPage> {
-  String _paymentMethod = 'QR';
-  String _selectedBank = 'BCA';
-  bool _submitting = false;
+  _PayMethod _method = _PayMethod.qr;
+  String _selectedBank = 'BCA Virtual Account';
+  bool _isProcessing = false;
 
-    Future<void> _confirmPayment() async {
-    setState(() => _submitting = true);
+  static const _banks = [
+    'BCA Virtual Account',
+    'Mandiri Virtual Account',
+    'BNI Virtual Account',
+  ];
 
-    try {
-      final order = await ApiService.submitOrder(
-        store: widget.store,
-        paymentMethod: _paymentMethod,
-        bankName: _paymentMethod == 'VA' ? _selectedBank : null,
-      );
-
-      if (!mounted) return;
-
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (_) => ConfirmPage(order: order, store: widget.store),
-        ),
-      );
-    } on ApiException catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.message)),
-      );
-    } finally {
-      if (mounted) setState(() => _submitting = false);
+  String _formatIdr(int amount) {
+    final s = amount.toString();
+    final buf = StringBuffer();
+    for (int i = 0; i < s.length; i++) {
+      if (i > 0 && (s.length - i) % 3 == 0) buf.write('.');
+      buf.write(s[i]);
     }
+    return 'IDR ${buf.toString()}';
+  }
+
+  String _vaNumberFor(String bank, int total) {
+    final suffix = (total % 900000 + 100000).toString();
+    if (bank.startsWith('BCA')) return '827708$suffix';
+    if (bank.startsWith('VISA')) return '880129$suffix';
+    return '988104$suffix';
+  }
+
+  Future<void> _confirmPayment(List<PasslyCartItem> items, int total) async {
+    if (items.isEmpty || _isProcessing) return;
+    setState(() => _isProcessing = true);
+
+    final methodLabel = _method == _PayMethod.qr
+        ? 'QRIS / QR Code'
+        : '$_selectedBank (${_vaNumberFor(_selectedBank, total)})';
+
+    final api = PasslyApiService.instance;
+    final recipientEmail = api.currentUser?.email ?? 'user@passly.id';
+    final issuedTickets = await api.checkoutAndSendEmailTickets(
+      paymentMethod: methodLabel,
+      targetEmail: recipientEmail,
+    );
+
+    if (!mounted) return;
+    setState(() => _isProcessing = false);
+
+    await Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ConfirmPage(
+          issuedTickets: issuedTickets,
+          recipientEmail: recipientEmail,
+          paymentMethod: methodLabel,
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    final api = PasslyApiService.instance;
+    final items = List<PasslyCartItem>.from(api.cartItems);
+    final totalQty = api.totalCartCount;
+    final totalPrice = api.totalCartPriceIdr;
+    final vaCode = _vaNumberFor(_selectedBank, totalPrice);
+
     return Scaffold(
-      backgroundColor: const Color(0xFF120A22),
+      backgroundColor: const Color(0xFF120826),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF1E1238),
+        backgroundColor: const Color(0xFF1D0D3B),
         foregroundColor: Colors.white,
-        title: const Text('Metode Pembayaran', style: TextStyle(fontWeight: FontWeight.bold)),
+        title: const Text(
+          'Pembayaran',
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
+        ),
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
+      body: items.isEmpty
+          ? const Center(
+              child: Text(
+                'Tidak ada tagihan untuk dibayar.',
+                style: TextStyle(color: Colors.white70),
+              ),
+            )
+          : ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF211042),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: Colors.white12),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'RINGKASAN PESANAN',
+                        style: TextStyle(
+                          color: Color(0xFFC4B5FD),
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      ...items.map(
+                        (it) => Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      '${it.eventTitle} (${it.quantity}x)',
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 13.5,
+                                      ),
+                                    ),
+                                    Text(
+                                      it.packageName,
+                                      style: const TextStyle(
+                                        color: Colors.white70,
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                    Text(
+                                      it.scheduleLabel,
+                                      style: const TextStyle(
+                                        color: Colors.white54,
+                                        fontSize: 11,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                _formatIdr(it.subtotalIdr),
+                                style: const TextStyle(
+                                  color: Color(0xFF6EE7B7),
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 13,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const Divider(color: Colors.white12),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            'Total ($totalQty tiket)',
+                            style: const TextStyle(
+                              color: Colors.white70,
+                              fontSize: 13,
+                            ),
+                          ),
+                          Text(
+                            _formatIdr(totalPrice),
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w900,
+                              fontSize: 17,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 16),
+                const Text(
+                  'PILIH METODE PEMBAYARAN',
+                  style: TextStyle(
+                    color: Colors.white70,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _methodCard(
+                        title: 'QR Code (QRIS)',
+                        subtitle: 'Scan & bayar instan',
+                        icon: Icons.qr_code_2,
+                        selected: _method == _PayMethod.qr,
+                        onTap: () => setState(() => _method = _PayMethod.qr),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: _methodCard(
+                        title: 'Virtual Account',
+                        subtitle: 'Transfer bank otomatis',
+                        icon: Icons.account_balance,
+                        selected: _method == _PayMethod.virtualAccount,
+                        onTap: () =>
+                            setState(() => _method = _PayMethod.virtualAccount),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF211042),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: Colors.white12),
+                  ),
+                  child: _method == _PayMethod.qr
+                      ? Column(
+                          children: [
+                            Container(
+                              width: 156,
+                              height: 156,
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                              alignment: Alignment.center,
+                              child: const Icon(
+                                Icons.qr_code_2,
+                                size: 128,
+                                color: Color(0xFF120826),
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            const Text(
+                              'PASSLY QRIS PAYMENT',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w800,
+                                fontSize: 13,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              'Nominal: ${_formatIdr(totalPrice)}',
+                              style: const TextStyle(
+                                color: Color(0xFF6EE7B7),
+                                fontWeight: FontWeight.bold,
+                                fontSize: 13,
+                              ),
+                            ),
+                          ],
+                        )
+                      : Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: _banks.map((b) {
+                                final active = _selectedBank == b;
+                                return ChoiceChip(
+                                  label: Text(b.split(' ').first),
+                                  selected: active,
+                                  onSelected: (_) =>
+                                      setState(() => _selectedBank = b),
+                                  selectedColor: const Color(0xFF7C3AED),
+                                  backgroundColor: const Color(0xFF120826),
+                                  labelStyle: const TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 12,
+                                  ),
+                                );
+                              }).toList(),
+                            ),
+                            const SizedBox(height: 14),
+                            Text(
+                              _selectedBank,
+                              style: const TextStyle(
+                                color: Colors.white70,
+                                fontSize: 12,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    vaCode,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w900,
+                                      letterSpacing: 1.2,
+                                    ),
+                                  ),
+                                ),
+                                IconButton(
+                                  onPressed: () {
+                                    Clipboard.setData(
+                                      ClipboardData(text: vaCode),
+                                    );
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                        content: Text(
+                                          'Nomor Virtual Account disalin.',
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                  icon: const Icon(
+                                    Icons.copy,
+                                    color: Color(0xFFC4B5FD),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                ),
+              ],
+            ),
+      bottomNavigationBar: items.isEmpty
+          ? null
+          : Container(
+              padding: const EdgeInsets.all(16),
+              decoration: const BoxDecoration(
+                color: Color(0xFF1D0D3B),
+                border: Border(top: BorderSide(color: Colors.white12)),
+              ),
+              child: SafeArea(
+                child: SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: _isProcessing
+                        ? null
+                        : () => _confirmPayment(items, totalPrice),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF0D9488),
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                    ),
+                    child: Text(
+                      _isProcessing
+                          ? 'Memproses...'
+                          : 'Konfirmasi Pembayaran • ${_formatIdr(totalPrice)}',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14.5,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+    );
+  }
+
+  Widget _methodCard({
+    required String title,
+    required String subtitle,
+    required IconData icon,
+    required bool selected,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: selected ? const Color(0xFF2E165E) : const Color(0xFF211042),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: selected ? const Color(0xFFA855F7) : Colors.white12,
+            width: selected ? 1.8 : 1,
+          ),
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(color: const Color(0xFF1E1238), borderRadius: BorderRadius.circular(14)),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text('Total Tagihan', style: TextStyle(color: Colors.white60, fontSize: 12)),
-                  const SizedBox(height: 4),
-                  Text(
-                    ApiService.formatRupiah(widget.store.cartTotalAmount),
-                    style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold),
-                  ),
-                ],
+            Icon(icon, color: const Color(0xFFC4B5FD), size: 22),
+            const SizedBox(height: 8),
+            Text(
+              title,
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+                fontSize: 13,
               ),
             ),
-            const SizedBox(height: 18),
-            RadioListTile<String>(
-              value: 'QR',
-              groupValue: _paymentMethod,
-              activeColor: Colors.deepPurpleAccent,
-              tileColor: const Color(0xFF1E1238),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              title: const Text('QR Code / QRIS', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-              subtitle: const Text('Dapatkan QR untuk menukarkan tiket fisik/digital', style: TextStyle(color: Colors.white60, fontSize: 12)),
-              onChanged: (v) {
-                if (v != null) setState(() => _paymentMethod = v);
-              },
-            ),
-            const SizedBox(height: 10),
-            RadioListTile<String>(
-              value: 'VA',
-              groupValue: _paymentMethod,
-              activeColor: Colors.deepPurpleAccent,
-              tileColor: const Color(0xFF1E1238),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              title: const Text('Virtual Account', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-              subtitle: const Text('Bayar via BCA Virtual Account atau BNI Virtual Account', style: TextStyle(color: Colors.white60, fontSize: 12)),
-              onChanged: (v) {
-                if (v != null) setState(() => _paymentMethod = v);
-              },
-            ),
-            if (_paymentMethod == 'VA') ...[
-              const SizedBox(height: 14),
-              const Text('Pilih Bank VA', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-              const SizedBox(height: 8),
-              Row(
-                children: ['BCA', 'BNI'].map((bank) {
-                  final active = _selectedBank == bank;
-                  return Expanded(
-                    child: Padding(
-                      padding: EdgeInsets.only(right: bank == 'BCA' ? 8 : 0, left: bank == 'BNI' ? 8 : 0),
-                      child: ChoiceChip(
-                        label: Center(child: Text('$bank VA')),
-                        selected: active,
-                        selectedColor: Colors.purpleAccent,
-                        backgroundColor: const Color(0xFF1E1238),
-                        labelStyle: TextStyle(color: active ? Colors.black : Colors.white, fontWeight: FontWeight.bold),
-                        onSelected: (_) => setState(() => _selectedBank = bank),
-                      ),
-                    ),
-                  );
-                }).toList(),
-              ),
-            ],
-            const Spacer(),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.purpleAccent,
-                  foregroundColor: Colors.black,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                ),
-                onPressed: _submitting ? null : _confirmPayment,
-                child: Text(
-                  _submitting ? 'Memproses...' : 'Bayar & Dapatkan Kode',
-                  style: const TextStyle(fontWeight: FontWeight.bold),
-                ),
-              ),
+            const SizedBox(height: 2),
+            Text(
+              subtitle,
+              style: const TextStyle(color: Colors.white54, fontSize: 11),
             ),
           ],
         ),

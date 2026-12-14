@@ -9,8 +9,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  http: ^1.2.0
-  
+  http: ^1.2.2
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -18,6 +18,5 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
-
   assets:
     - poster/images/

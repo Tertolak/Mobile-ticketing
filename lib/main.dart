@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import 'models/passly_models.dart';
-import 'pages/loginpage.dart';
+import 'pages/loginpage.dart' show LoginPage;
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -15,23 +14,19 @@ class PasslyApp extends StatefulWidget {
 }
 
 class _PasslyAppState extends State<PasslyApp> {
-  final PasslyStore _store = PasslyStore();
-
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Passly Ticketing',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        brightness: Brightness.dark,
-        scaffoldBackgroundColor: const Color(0xFF120A22),
-        colorScheme: const ColorScheme.dark(
-          primary: Colors.purpleAccent,
-          secondary: Colors.deepPurpleAccent,
-        ),
         useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xFFD946EF),
+          brightness: Brightness.dark,
+        ),
       ),
-      home: LoginPage(store: _store),
+      home: LoginPage(),
     );
   }
 }

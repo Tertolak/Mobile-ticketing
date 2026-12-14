@@ -4,398 +4,668 @@ import '../services/api_service.dart';
 import 'loginpage.dart';
 
 class AdminPage extends StatefulWidget {
-  final PasslyStore store;
-
-  const AdminPage({super.key, required this.store});
+  const AdminPage({super.key});
 
   @override
   State<AdminPage> createState() => _AdminPageState();
 }
 
-class _AdminPageState extends State<AdminPage> with SingleTickerProviderStateMixin {
-  late TabController _tab;
-  final _titleCtrl = TextEditingController();
-  final _locCtrl = TextEditingController();
-  final _dateCtrl = TextEditingController();
-  final _priceCtrl = TextEditingController();
+class _AdminPageState extends State<AdminPage> {
+  final TextEditingController _titleController = TextEditingController();
+  final TextEditingController _dateController =
+      TextEditingController(text: '2026');
+  final TextEditingController _venueController = TextEditingController();
+  final TextEditingController _priceController = TextEditingController();
+  final TextEditingController _assetController =
+      TextEditingController(text: 'poster/images/f1_singapore.jpg');
 
-  bool _loading = true;
-  String _category = 'Entertainment';
-  String _subCategory = 'bioskop';
-  String _poster = 'poster/images/evil_dead.jpg';
+  PasslyMainCategory _selectedMain = PasslyMainCategory.sport;
+  PasslySubCategory _selectedSub = PasslySubCategory.formula1;
 
-  final List<String> _posterOptions = [
-    'poster/images/evil_dead.jpg',
-    'poster/images/summer_pretty.jpg',
-    'poster/images/eras_tour.jpg',
-    'poster/images/olivia.jpg',
-    'poster/images/coldplay.jpg',
-    'poster/images/f1_singapore.jpg',
-    'poster/images/f1_silverstone.jpg',
-    'poster/images/f1_monza.jpg',
-    'poster/images/football.jpg',
-    'poster/images/tennis.jpg',
-  ];
+  late List<PasslyEvent> _events;
+  int _activeTab = 0; // 0 = Kelola Event, 1 = Daftar Booking
+  String _bookingFilter = 'Semua';
 
   @override
   void initState() {
     super.initState();
-    _tab = TabController(length: 2, vsync: this);
-    _loadData();
+    _events = List<PasslyEvent>.from(kPasslyDefaultEvents2026);
+    if (!PasslyApiService.instance.isCurrentUserAdmin) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Akses ditolak: halaman Admin khusus akun admin.'),
+          ),
+        );
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(builder: (_) => const LoginPage()),
+          (route) => false,
+        );
+      });
+    }
   }
 
   @override
   void dispose() {
-    _tab.dispose();
-    _titleCtrl.dispose();
-    _locCtrl.dispose();
-    _dateCtrl.dispose();
-    _priceCtrl.dispose();
+    _titleController.dispose();
+    _dateController.dispose();
+    _venueController.dispose();
+    _priceController.dispose();
+    _assetController.dispose();
     super.dispose();
   }
 
-  void _showMessage(String text) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
-  }
-
-  Future<void> _loadData() async {
-    try {
-      final events = await ApiService.fetchEvents();
-      final orders = await ApiService.fetchOrders();
-
-      if (!mounted) return;
-
-      setState(() {
-        widget.store.events
-          ..clear()
-          ..addAll(events);
-        widget.store.orders
-          ..clear()
-          ..addAll(orders);
-        _loading = false;
-      });
-    } on ApiException catch (e) {
-      if (!mounted) return;
-      setState(() => _loading = false);
-      _showMessage(e.message);
-    }
-  }
-
-  Future<void> _addEvent() async {
-    if (_titleCtrl.text.trim().isEmpty ||
-        _locCtrl.text.trim().isEmpty ||
-        _dateCtrl.text.trim().isEmpty) {
-      _showMessage('Judul, lokasi, dan tanggal wajib diisi.');
+  void _addEvent() {
+    final title = _titleController.text.trim();
+    if (title.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Isi judul event terlebih dahulu.')),
+      );
       return;
     }
 
-    final price = int.tryParse(_priceCtrl.text.trim()) ?? 100000;
+    final date = _dateController.text.trim().isEmpty
+        ? '2026'
+        : _dateController.text.trim();
+    final venue = _venueController.text.trim().isEmpty
+        ? 'Main Venue 2026'
+        : _venueController.text.trim();
+    final price =
+        int.tryParse(_priceController.text.replaceAll(RegExp(r'[^0-9]'), '')) ??
+            1500000;
+    final asset = _assetController.text.trim().isEmpty
+        ? 'poster/images/f1_singapore.jpg'
+        : _assetController.text.trim();
 
-    final draft = EventItem(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
-      title: _titleCtrl.text.trim(),
-      category: _category,
-      subCategory: _subCategory,
-      location: _locCtrl.text.trim(),
-      date: _dateCtrl.text.trim(),
-      posterPath: _poster,
-      basePrice: price,
-      duration: _subCategory == 'bioskop' ? '1h 45m' : null,
-      rating: _subCategory == 'bioskop' ? '13+' : null,
-      tiers: [
-        TicketTier(name: 'Standard Pass', description: 'Tiket reguler sesuai jadwal', price: price),
-        TicketTier(name: 'VIP Pass', description: 'Akses prioritas & posisi terbaik', price: (price * 1.8).round()),
-      ],
+    setState(() {
+      _events.insert(
+        0,
+        PasslyEvent(
+          id: 'evt-${DateTime.now().microsecondsSinceEpoch}',
+          title: title,
+          subtitle: '$venue • ${_selectedSub.label} 2026',
+          dateLabel: date.contains('2026') ? date : '$date 2026',
+          venue: venue,
+          location: '2026 Event Pass',
+          assetPath: asset,
+          mainCategory: _selectedMain,
+          subCategory: _selectedSub,
+          basePriceIdr: price,
+        ),
+      );
+      _titleController.clear();
+      _venueController.clear();
+      _priceController.clear();
+    });
+  }
+
+  void _deleteEvent(String id) {
+    setState(() {
+      _events.removeWhere((e) => e.id == id);
+    });
+  }
+
+  void _showBookingDetail(PasslyIssuedTicket ticket) {
+    final api = PasslyApiService.instance;
+    final status = api.bookingStatusOf(ticket.bookingCode);
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF211042),
+        title: Text(
+          ticket.bookingCode,
+          style: const TextStyle(
+              color: Colors.white, fontWeight: FontWeight.bold),
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Event: ${ticket.eventTitle}',
+                style: const TextStyle(color: Colors.white, fontSize: 13)),
+            Text('Paket/Kursi: ${ticket.packageName}',
+                style: const TextStyle(color: Colors.white70, fontSize: 12.5)),
+            Text('Jadwal: ${ticket.scheduleLabel}',
+                style: const TextStyle(color: Colors.white70, fontSize: 12.5)),
+            Text('Pemesan/Email: ${ticket.recipientEmail}',
+                style: const TextStyle(color: Colors.white70, fontSize: 12.5)),
+            Text('Metode: ${ticket.paymentMethod}',
+                style: const TextStyle(color: Colors.white70, fontSize: 12.5)),
+            Text('Jumlah: ${ticket.quantity} tiket',
+                style: const TextStyle(color: Colors.white70, fontSize: 12.5)),
+            Text('Total: ${_formatIdr(ticket.totalPaidIdr)}',
+                style: const TextStyle(
+                    color: Color(0xFF6EE7B7),
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13)),
+            const SizedBox(height: 6),
+            Text('Status: $status',
+                style: const TextStyle(
+                    color: Color(0xFFC084FC),
+                    fontWeight: FontWeight.bold,
+                    fontSize: 12.5)),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Tutup', style: TextStyle(color: Colors.white70)),
+          ),
+        ],
+      ),
     );
-
-    try {
-      final saved = await ApiService.createEvent(draft);
-      if (!mounted) return;
-
-      _titleCtrl.clear();
-      _locCtrl.clear();
-      _dateCtrl.clear();
-      _priceCtrl.clear();
-
-      setState(() => widget.store.events.insert(0, saved));
-      _showMessage('Event baru ditambahkan!');
-    } on ApiException catch (e) {
-      if (!mounted) return;
-      _showMessage(e.message);
-    }
   }
 
-  Future<void> _deleteEvent(EventItem ev) async {
-    try {
-      await ApiService.deleteEvent(ev.id);
-      if (!mounted) return;
-
-      setState(() => widget.store.events.removeWhere((item) => item.id == ev.id));
-      _showMessage('Event dihapus.');
-    } on ApiException catch (e) {
-      if (!mounted) return;
-      _showMessage(e.message);
+  String _formatIdr(int amount) {
+    final s = amount.toString();
+    final buf = StringBuffer();
+    for (int i = 0; i < s.length; i++) {
+      if (i > 0 && (s.length - i) % 3 == 0) buf.write('.');
+      buf.write(s[i]);
     }
+    return 'IDR ${buf.toString()}';
   }
 
-  Future<void> _verifyOrder(OrderRecord ord) async {
-    try {
-      await ApiService.updateOrderStatus(ord.orderCode, 'Redeemed / Verified');
-      if (!mounted) return;
-
-      setState(() => ord.status = 'Redeemed / Verified');
-    } on ApiException catch (e) {
-      if (!mounted) return;
-      _showMessage(e.message);
+  Color _statusColor(String status) {
+    switch (status) {
+      case 'Lunas':
+        return const Color(0xFF15803D);
+      case 'Dibatalkan':
+        return const Color(0xFFB91C1C);
+      default:
+        return const Color(0xFFB45309);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFF120A22),
-      appBar: AppBar(
-        backgroundColor: const Color(0xFF1E1238),
-        foregroundColor: Colors.white,
-        title: const Text('Passly Admin Console', style: TextStyle(fontWeight: FontWeight.bold)),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.refresh),
-            tooltip: 'Muat ulang',
-            onPressed: () {
-              setState(() => _loading = true);
-              _loadData();
-            },
-          ),
-          IconButton(
-            icon: const Icon(Icons.logout),
-            onPressed: () {
-              Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => LoginPage(store: widget.store)));
-            },
-          ),
-        ],
-        bottom: TabBar(
-          controller: _tab,
-          indicatorColor: Colors.purpleAccent,
-          labelColor: Colors.purpleAccent,
-          unselectedLabelColor: Colors.white60,
-          tabs: const [
-            Tab(icon: Icon(Icons.add_box_outlined), text: 'Kelola Event'),
-            Tab(icon: Icon(Icons.verified_user_outlined), text: 'Verifikasi Pesanan'),
-          ],
+    if (!PasslyApiService.instance.isCurrentUserAdmin) {
+      return const Scaffold(
+        backgroundColor: Color(0xFF120826),
+        body: Center(
+          child: CircularProgressIndicator(color: Color(0xFFD946EF)),
         ),
-      ),
-      body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : TabBarView(
-              controller: _tab,
-              children: [
-                _buildEventTab(),
-                _buildOrderTab(),
-              ],
-            ),
-    );
-  }
-
-  Widget _buildEventTab() {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(color: const Color(0xFF1E1238), borderRadius: BorderRadius.circular(14)),
-            child: Column(
-              children: [
-                TextField(
-                  controller: _titleCtrl,
-                  style: const TextStyle(color: Colors.white),
-                  decoration: _dec('Judul Acara / Film'),
-                ),
-                const SizedBox(height: 10),
-                Row(
-                  children: [
-                    Expanded(
-                      child: DropdownButtonFormField<String>(
-                        initialValue: _category,
-                        dropdownColor: const Color(0xFF251745),
-                        style: const TextStyle(color: Colors.white),
-                        decoration: _dec('Kategori'),
-                        items: const [
-                          DropdownMenuItem(value: 'Entertainment', child: Text('Entertainment')),
-                          DropdownMenuItem(value: 'Sport', child: Text('Sport')),
-                        ],
-                        onChanged: (v) {
-                          if (v == null) return;
-                          setState(() {
-                            _category = v;
-                            _subCategory = v == 'Entertainment' ? 'bioskop' : 'f1';
-                          });
-                        },
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: DropdownButtonFormField<String>(
-                        key: ValueKey(_category),
-                        initialValue: _subCategory,
-                        dropdownColor: const Color(0xFF251745),
-                        style: const TextStyle(color: Colors.white),
-                        decoration: _dec('Sub-Kategori'),
-                        items: _category == 'Entertainment'
-                            ? const [
-                                DropdownMenuItem(value: 'bioskop', child: Text('Bioskop')),
-                                DropdownMenuItem(value: 'konser', child: Text('Konser')),
-                              ]
-                            : const [
-                                DropdownMenuItem(value: 'f1', child: Text('F1')),
-                                DropdownMenuItem(value: 'fifa', child: Text('FIFA')),
-                                DropdownMenuItem(value: 'tennis', child: Text('Wimbledon')),
-                              ],
-                        onChanged: (v) {
-                          if (v != null) setState(() => _subCategory = v);
-                        },
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                DropdownButtonFormField<String>(
-                  initialValue: _poster,
-                  dropdownColor: const Color(0xFF251745),
-                  style: const TextStyle(color: Colors.white),
-                  decoration: _dec('Poster Asset'),
-                  items: _posterOptions
-                      .map((p) => DropdownMenuItem(value: p, child: Text(p.split('/').last)))
-                      .toList(),
-                  onChanged: (v) {
-                    if (v != null) setState(() => _poster = v);
-                  },
-                ),
-                const SizedBox(height: 10),
-                TextField(
-                  controller: _locCtrl,
-                  style: const TextStyle(color: Colors.white),
-                  decoration: _dec('Lokasi / Venue'),
-                ),
-                const SizedBox(height: 10),
-                Row(
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        controller: _dateCtrl,
-                        style: const TextStyle(color: Colors.white),
-                        decoration: _dec('Tanggal'),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: TextField(
-                        controller: _priceCtrl,
-                        keyboardType: TextInputType.number,
-                        style: const TextStyle(color: Colors.white),
-                        decoration: _dec('Harga Dasar (Rp)'),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 14),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.purpleAccent,
-                      foregroundColor: Colors.black,
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                    ),
-                    onPressed: _addEvent,
-                    child: const Text('Tambah Event', style: TextStyle(fontWeight: FontWeight.bold)),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-          ...widget.store.events.map((ev) {
-            return Container(
-              margin: const EdgeInsets.only(bottom: 8),
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(color: const Color(0xFF1E1238), borderRadius: BorderRadius.circular(12)),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      '${ev.title} (${ev.subCategory.toUpperCase()})',
-                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-                    ),
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
-                    onPressed: () => _deleteEvent(ev),
-                  ),
-                ],
-              ),
-            );
-          }),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildOrderTab() {
-    if (widget.store.orders.isEmpty) {
-      return const Center(
-        child: Text('Belum ada pesanan masuk.', style: TextStyle(color: Colors.white60)),
       );
     }
 
-    return ListView.builder(
-      padding: const EdgeInsets.all(16),
-      itemCount: widget.store.orders.length,
-      itemBuilder: (context, idx) {
-        final ord = widget.store.orders[idx];
-        return Container(
-          margin: const EdgeInsets.only(bottom: 10),
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(color: const Color(0xFF1E1238), borderRadius: BorderRadius.circular(12)),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    final api = PasslyApiService.instance;
+    final adminUser = api.currentUser;
+    final bookings = api.allBookings;
+    final filteredBookings = bookings.where((b) {
+      if (_bookingFilter == 'Semua') return true;
+      return api.bookingStatusOf(b.bookingCode) == _bookingFilter;
+    }).toList();
+
+    return Scaffold(
+      backgroundColor: const Color(0xFF120826),
+      appBar: AppBar(
+        backgroundColor: const Color(0xFF1D0D3B),
+        foregroundColor: Colors.white,
+        automaticallyImplyLeading: false,
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'PASSLY • ADMIN DASHBOARD',
+              style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16),
+            ),
+            Text(
+              adminUser != null
+                  ? 'Admin: ${adminUser.username} (${adminUser.email})'
+                  : 'Mode Kelola Event & Booking 2026',
+              style: const TextStyle(color: Colors.white60, fontSize: 11),
+            ),
+          ],
+        ),
+        actions: [
+          IconButton(
+            onPressed: () {
+              PasslyApiService.instance.logout();
+              Navigator.pushAndRemoveUntil(
+                context,
+                MaterialPageRoute(builder: (_) => const LoginPage()),
+                (route) => false,
+              );
+            },
+            icon: const Icon(Icons.logout),
+            tooltip: 'Logout',
+          ),
+        ],
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: const Color(0xFF211042),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: Colors.white12),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                _statItem('Total Event', '${_events.length}'),
+                _statItem('Total Booking', '${bookings.length}'),
+                _statItem(
+                  'Sport / Ent',
+                  '${_events.where((e) => e.mainCategory == PasslyMainCategory.sport).length}/${_events.where((e) => e.mainCategory == PasslyMainCategory.entertainment).length}',
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          Row(
             children: [
-              Text(
-                '${ord.orderCode} • ${ord.userName}',
-                style: const TextStyle(color: Colors.purpleAccent, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                '${ord.paymentMethod} (${ord.vaOrQrCode}) • ${ApiService.formatRupiah(ord.totalAmount)}',
-                style: const TextStyle(color: Colors.white70, fontSize: 12),
-              ),
-              const SizedBox(height: 6),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(ord.status, style: const TextStyle(color: Colors.greenAccent, fontSize: 12)),
-                  TextButton(
-                    onPressed: () => _verifyOrder(ord),
-                    child: const Text('Tandai Selesai'),
+              Expanded(
+                child: ChoiceChip(
+                  label: const Center(child: Text('Kelola Event')),
+                  selected: _activeTab == 0,
+                  onSelected: (_) => setState(() => _activeTab = 0),
+                  selectedColor: const Color(0xFF7C3AED),
+                  backgroundColor: const Color(0xFF211042),
+                  labelStyle: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
                   ),
-                ],
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: ChoiceChip(
+                  label: Center(
+                    child: Text('Daftar Booking (${bookings.length})'),
+                  ),
+                  selected: _activeTab == 1,
+                  onSelected: (_) => setState(() => _activeTab = 1),
+                  selectedColor: const Color(0xFF0D9488),
+                  backgroundColor: const Color(0xFF211042),
+                  labelStyle: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               ),
             ],
           ),
-        );
-      },
+          const SizedBox(height: 16),
+          if (_activeTab == 0) ...[
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: const Color(0xFF1D0E3A),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: const Color(0xFF7C3AED).withValues(alpha: 0.5),
+                ),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'TAMBAH EVENT BARU (2026)',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 13.5,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  _inputField(
+                      _titleController, 'Judul Event (contoh: F1 Monza 2026)'),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _inputField(_dateController, 'Tanggal (2026)'),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: _inputField(_priceController, 'Harga Dasar (IDR)'),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  _inputField(_venueController, 'Venue / Lokasi'),
+                  const SizedBox(height: 10),
+                  _inputField(
+                      _assetController, 'Asset Poster (poster/images/...)'),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: DropdownButtonFormField<PasslyMainCategory>(
+                          initialValue: _selectedMain,
+                          dropdownColor: const Color(0xFF241247),
+                          style: const TextStyle(
+                              color: Colors.white, fontSize: 13),
+                          decoration: _dropdownDecoration('Kategori Utama'),
+                          items: PasslyMainCategory.values
+                              .map((m) => DropdownMenuItem(
+                                    value: m,
+                                    child: Text(m.label),
+                                  ))
+                              .toList(),
+                          onChanged: (val) {
+                            if (val != null) {
+                              setState(() => _selectedMain = val);
+                            }
+                          },
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: DropdownButtonFormField<PasslySubCategory>(
+                          initialValue: _selectedSub,
+                          dropdownColor: const Color(0xFF241247),
+                          style: const TextStyle(
+                              color: Colors.white, fontSize: 13),
+                          decoration: _dropdownDecoration('Subkategori'),
+                          items: PasslySubCategory.values
+                              .map((s) => DropdownMenuItem(
+                                    value: s,
+                                    child: Text(s.label),
+                                  ))
+                              .toList(),
+                          onChanged: (val) {
+                            if (val != null) {
+                              setState(() => _selectedSub = val);
+                            }
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton.icon(
+                      onPressed: _addEvent,
+                      icon: const Icon(Icons.add),
+                      label: const Text(
+                        'Simpan Event',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF7C3AED),
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 20),
+            const Text(
+              'DAFTAR EVENT TERDAFTAR',
+              style: TextStyle(
+                color: Colors.white70,
+                fontSize: 12,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(height: 10),
+            ..._events.map(
+              (ev) => Container(
+                margin: const EdgeInsets.only(bottom: 10),
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF211042),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: Colors.white12),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '${ev.mainCategory.label} • ${ev.subCategory.label}',
+                            style: const TextStyle(
+                              color: Color(0xFFC084FC),
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            ev.title,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 14,
+                            ),
+                          ),
+                          Text(
+                            '${ev.dateLabel} • ${ev.venue} • ${_formatIdr(ev.basePriceIdr)}',
+                            style: const TextStyle(
+                              color: Colors.white60,
+                              fontSize: 11.5,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      onPressed: () => _deleteEvent(ev.id),
+                      icon: const Icon(Icons.delete_outline,
+                          color: Color(0xFFFCA5A5)),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ] else ...[
+            Wrap(
+              spacing: 8,
+              children: ['Semua', 'Lunas', 'Menunggu', 'Dibatalkan']
+                  .map((st) => ChoiceChip(
+                        label: Text(st),
+                        selected: _bookingFilter == st,
+                        onSelected: (_) => setState(() => _bookingFilter = st),
+                        selectedColor: const Color(0xFF0D9488),
+                        backgroundColor: const Color(0xFF211042),
+                        labelStyle: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ))
+                  .toList(),
+            ),
+            const SizedBox(height: 12),
+            if (filteredBookings.isEmpty)
+              Container(
+                padding: const EdgeInsets.all(24),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF211042),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: Colors.white12),
+                ),
+                child: const Text(
+                  'Belum ada data booking untuk filter ini.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: Colors.white60, fontSize: 13),
+                ),
+              )
+            else
+              ...filteredBookings.map((bk) {
+                final st = api.bookingStatusOf(bk.bookingCode);
+                return Container(
+                  margin: const EdgeInsets.only(bottom: 12),
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF211042),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: Colors.white12),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              bk.bookingCode,
+                              style: const TextStyle(
+                                color: Color(0xFFC4B5FD),
+                                fontWeight: FontWeight.w900,
+                                fontSize: 12.5,
+                              ),
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 8, vertical: 3),
+                            decoration: BoxDecoration(
+                              color: _statusColor(st),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              st,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        bk.eventTitle,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14.5,
+                        ),
+                      ),
+                      Text(
+                        '${bk.packageName} • ${bk.quantity} tiket',
+                        style: const TextStyle(
+                            color: Colors.white70, fontSize: 12),
+                      ),
+                      Text(
+                        'Pemesan: ${bk.recipientEmail} • ${_formatIdr(bk.totalPaidIdr)}',
+                        style: const TextStyle(
+                            color: Color(0xFF6EE7B7),
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600),
+                      ),
+                      const SizedBox(height: 10),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 6,
+                        children: [
+                          OutlinedButton(
+                            onPressed: () => _showBookingDetail(bk),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: Colors.white,
+                              side: const BorderSide(color: Colors.white24),
+                              visualDensity: VisualDensity.compact,
+                            ),
+                            child: const Text('Detail',
+                                style: TextStyle(fontSize: 11.5)),
+                          ),
+                          if (st != 'Lunas')
+                            ElevatedButton(
+                              onPressed: () => setState(() =>
+                                  api.setBookingStatus(bk.bookingCode, 'Lunas')),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: const Color(0xFF15803D),
+                                foregroundColor: Colors.white,
+                                visualDensity: VisualDensity.compact,
+                              ),
+                              child: const Text('Tandai Lunas',
+                                  style: TextStyle(fontSize: 11.5)),
+                            ),
+                          if (st != 'Dibatalkan')
+                            OutlinedButton(
+                              onPressed: () => setState(() => api.setBookingStatus(
+                                  bk.bookingCode, 'Dibatalkan')),
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: const Color(0xFFFCA5A5),
+                                side: const BorderSide(
+                                    color: Color(0xFFFCA5A5)),
+                                visualDensity: VisualDensity.compact,
+                              ),
+                              child: const Text('Batalkan',
+                                  style: TextStyle(fontSize: 11.5)),
+                            ),
+                          IconButton(
+                            onPressed: () => setState(
+                                () => api.removeBooking(bk.bookingCode)),
+                            icon: const Icon(Icons.delete_outline,
+                                color: Color(0xFFFCA5A5), size: 20),
+                            tooltip: 'Hapus Booking',
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                );
+              }),
+          ],
+        ],
+      ),
     );
   }
 
-  InputDecoration _dec(String label) {
+  Widget _statItem(String label, String value) {
+    return Column(
+      children: [
+        Text(
+          value,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 20,
+            fontWeight: FontWeight.w900,
+          ),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          label,
+          style: const TextStyle(color: Colors.white60, fontSize: 11.5),
+        ),
+      ],
+    );
+  }
+
+  Widget _inputField(TextEditingController ctrl, String hint) {
+    return TextField(
+      controller: ctrl,
+      style: const TextStyle(color: Colors.white, fontSize: 13),
+      decoration: InputDecoration(
+        hintText: hint,
+        hintStyle: const TextStyle(color: Colors.white38, fontSize: 12),
+        filled: true,
+        fillColor: const Color(0xFF140A29),
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: const BorderSide(color: Colors.white12),
+        ),
+      ),
+    );
+  }
+
+  InputDecoration _dropdownDecoration(String label) {
     return InputDecoration(
       labelText: label,
-      labelStyle: const TextStyle(color: Colors.white60, fontSize: 12),
+      labelStyle: const TextStyle(color: Colors.white60, fontSize: 11.5),
       filled: true,
-      fillColor: const Color(0xFF120A22),
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
+      fillColor: const Color(0xFF140A29),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(10),
+        borderSide: const BorderSide(color: Colors.white12),
+      ),
     );
   }
 }

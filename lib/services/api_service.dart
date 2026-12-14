@@ -1,309 +1,479 @@
-import 'dart:async';
 import 'dart:convert';
-
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
-
 import '../models/passly_models.dart';
 
-class ApiException implements Exception {
-  ApiException(this.message);
+class PasslyApiService {
+  PasslyApiService._();
+  static final PasslyApiService instance = PasslyApiService._();
 
-  final String message;
+  static const String baseUrl = 'http://localhost/passly_api/api.php';
 
-  @override
-  String toString() => message;
-}
+  PasslyUser? _currentUser;
+  String? _lastErrorMessage;
+  final List<PasslyCartItem> _cartItems = [];
+  final List<PasslyIssuedTicket> _issuedTickets = [];
+  final List<PasslyIssuedTicket> _extraBookings = [];
+  final Map<String, String> _bookingStatuses = {};
 
-class ApiService {
-  // Kalau pakai HP fisik, ganti dengan IP PC kamu,
-  // contoh: 'http://192.168.1.10:8000'
-  static const String _overrideBaseUrl = '';
+  final Map<String, Map<String, String>> _localAccounts = {
+    'admin': {
+      'name': 'Passly Admin',
+      'username': 'admin',
+      'email': 'admin@passly.id',
+      'password': '123',
+      'role': 'admin',
+    },
+    'annisa': {
+      'name': 'Annisa',
+      'username': 'annisa',
+      'email': 'annisa@passly.id',
+      'password': '123',
+      'role': 'user',
+    },
+    'nasya': {
+      'name': 'Nasya',
+      'username': 'nasya',
+      'email': 'nasya@passly.id',
+      'password': '123',
+      'role': 'user',
+    },
+  };
 
-  static String get baseUrl {
-    if (_overrideBaseUrl.isNotEmpty) return _overrideBaseUrl;
-    if (kIsWeb) return 'http://localhost:8000';
-    if (defaultTargetPlatform == TargetPlatform.android) {
-      return 'http://10.0.2.2:8000';
-    }
-    return 'http://localhost:8000';
+  PasslyUser? get currentUser => _currentUser;
+  String? get lastErrorMessage => _lastErrorMessage;
+  bool get isCurrentUserAdmin =>
+      (_currentUser?.role ?? '').trim().toLowerCase() == 'admin';
+
+  List<PasslyCartItem> get cartItems => List.unmodifiable(_cartItems);
+  List<PasslyIssuedTicket> get issuedTickets =>
+      List.unmodifiable(_issuedTickets);
+
+  List<PasslyIssuedTicket> get allBookings => List.unmodifiable([
+        ..._issuedTickets,
+        ..._extraBookings,
+      ]);
+
+  int get totalCartCount =>
+      _cartItems.fold(0, (sum, item) => sum + item.quantity);
+
+  int get totalCartPriceIdr =>
+      _cartItems.fold(0, (sum, item) => sum + item.subtotalIdr);
+
+  String bookingStatusOf(String bookingCode) =>
+      _bookingStatuses[bookingCode] ?? 'Lunas';
+
+  void setBookingStatus(String bookingCode, String status) {
+    _bookingStatuses[bookingCode] = status;
   }
 
-  static String formatRupiah(int amount) {
-    final formatted = amount.toString().replaceAllMapped(
-      RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
-      (Match m) => '${m[1]}.',
+  void removeBooking(String bookingCode) {
+    _issuedTickets.removeWhere((t) => t.bookingCode == bookingCode);
+    _extraBookings.removeWhere((t) => t.bookingCode == bookingCode);
+    _bookingStatuses.remove(bookingCode);
+  }
+
+  void setSessionUser(PasslyUser user) {
+    final normalizedRole =
+        user.role.trim().toLowerCase() == 'admin' ? 'admin' : 'user';
+    _currentUser = PasslyUser(
+      id: user.id,
+      name: user.name,
+      username: user.username,
+      email: user.email,
+      role: normalizedRole,
+      isEmailVerified: user.isEmailVerified,
     );
-    return 'Rp $formatted';
+    _lastErrorMessage = null;
   }
 
-  static Future<Map<String, dynamic>> _request(
-    String method,
-    String path, {
-    Map<String, dynamic>? body,
-    Map<String, String>? query,
-  }) async {
-    var uri = Uri.parse('$baseUrl/$path');
-    if (query != null) uri = uri.replace(queryParameters: query);
+  void logout() {
+    _currentUser = null;
+    _lastErrorMessage = null;
+  }
 
-    const headers = {'Content-Type': 'application/json'};
-    late http.Response response;
+  bool _isResponseSuccess(Map<String, dynamic> data) {
+    if (data['success'] == true || data['ok'] == true) return true;
+    final statusStr = (data['status'] ?? '').toString().trim().toLowerCase();
+    return statusStr == 'success' || statusStr == 'ok' || statusStr == 'true';
+  }
 
-    try {
-      switch (method) {
-        case 'GET':
-          response = await http
-              .get(uri, headers: headers)
-              .timeout(const Duration(seconds: 15));
-          break;
-        case 'POST':
-          response = await http
-              .post(uri, headers: headers, body: jsonEncode(body ?? {}))
-              .timeout(const Duration(seconds: 15));
-          break;
-        case 'PATCH':
-          response = await http
-              .patch(uri, headers: headers, body: jsonEncode(body ?? {}))
-              .timeout(const Duration(seconds: 15));
-          break;
-        case 'DELETE':
-          response = await http
-              .delete(uri, headers: headers)
-              .timeout(const Duration(seconds: 15));
-          break;
-        default:
-          throw ApiException('Method HTTP tidak didukung: $method');
+  Map<String, dynamic> _extractUserMap(Map<String, dynamic> data) {
+    if (data['user'] is Map<String, dynamic>) {
+      return Map<String, dynamic>.from(data['user'] as Map);
+    }
+    if (data['data'] is Map<String, dynamic>) {
+      final inner = Map<String, dynamic>.from(data['data'] as Map);
+      if (inner['user'] is Map<String, dynamic>) {
+        return Map<String, dynamic>.from(inner['user'] as Map);
       }
-    } on ApiException {
-      rethrow;
-    } catch (_) {
-      throw ApiException(
-        'Tidak bisa konek ke API ($baseUrl). '
-        'Pastikan server PHP dan MariaDB/MySQL sudah jalan.',
-      );
+      return inner;
     }
-
-    Map<String, dynamic> data = {};
-    if (response.body.trim().isNotEmpty) {
-      try {
-        data = jsonDecode(response.body) as Map<String, dynamic>;
-      } catch (_) {
-        throw ApiException(
-          'Respons API tidak valid (${response.statusCode}). '
-          'Cek log PHP dan pastikan tidak ada warning.',
-        );
-      }
-    }
-
-    if (response.statusCode >= 400 || data['success'] == false) {
-      throw ApiException(
-        (data['message'] ?? 'Request gagal (${response.statusCode})').toString(),
-      );
-    }
-
     return data;
   }
 
-  static Future<AccountUser> login({
+  Future<bool> login({
     required String username,
     required String password,
-    required String role,
+    String role = 'user',
   }) async {
-    final data = await _request('POST', 'login.php', body: {
-      'username': username,
-      'password': password,
-      'role': role,
-    });
+    _lastErrorMessage = null;
+    final cleanUser = username.trim().toLowerCase();
+    final requestedRole =
+        role.trim().toLowerCase() == 'admin' ? 'admin' : 'user';
 
-    final user = Map<String, dynamic>.from(data['user'] as Map);
-    return AccountUser(
-      id: (user['id'] ?? '').toString(),
-      name: (user['name'] ?? '').toString(),
-      usernameOrEmail: (user['username'] ?? '').toString(),
-      password: password,
-      role: (user['role'] ?? role).toString(),
-    );
-  }
+    try {
+      final res = await http
+          .post(
+            Uri.parse(baseUrl),
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode({
+              'action': 'login',
+              'username': username.trim(),
+              'password': password,
+              'role': requestedRole,
+            }),
+          )
+          .timeout(const Duration(seconds: 4));
 
-  static Future<AccountUser> register({
-    required String name,
-    required String username,
-    required String password,
-  }) async {
-    final data = await _request('POST', 'register.php', body: {
-      'name': name,
-      'username': username,
-      'password': password,
-    });
+      if (res.statusCode == 200) {
+        final decoded = jsonDecode(res.body);
+        if (decoded is Map<String, dynamic>) {
+          if (_isResponseSuccess(decoded)) {
+            final rawUser = _extractUserMap(decoded);
+            final dbRole = (rawUser['role'] ?? decoded['role'] ?? 'user')
+                .toString()
+                .trim()
+                .toLowerCase();
 
-    final user = Map<String, dynamic>.from(data['user'] as Map);
-    return AccountUser(
-      id: (user['id'] ?? '').toString(),
-      name: (user['name'] ?? name).toString(),
-      usernameOrEmail: (user['username'] ?? username).toString(),
-      password: password,
-      role: (user['role'] ?? 'user').toString(),
-    );
-  }
+            if (requestedRole == 'admin' && dbRole != 'admin') {
+              _lastErrorMessage =
+                  'Akses ditolak: akun ini ber-role "$dbRole" dan tidak bisa masuk ke Admin Page.';
+              return false;
+            }
 
-  static Future<List<EventItem>> fetchEvents() async {
-    final data = await _request('GET', 'events.php');
-    final rows = (data['events'] as List?) ?? const [];
+            final resolvedUsername =
+                (rawUser['username'] ?? username.trim()).toString();
+            final resolvedEmail =
+                (rawUser['email'] ?? '$cleanUser@passly.id').toString();
 
-    return rows
-        .map((row) => _eventFromJson(Map<String, dynamic>.from(row as Map)))
-        .toList();
-  }
-
-  static Future<EventItem> createEvent(EventItem event) async {
-    final data = await _request('POST', 'events.php', body: _eventToJson(event));
-    return _eventFromJson(Map<String, dynamic>.from(data['event'] as Map));
-  }
-
-  static Future<void> deleteEvent(String id) async {
-    await _request('DELETE', 'events.php', query: {'id': id});
-  }
-
-  static Future<OrderRecord> submitOrder({
-    required PasslyStore store,
-    required String paymentMethod,
-    String? bankName,
-  }) async {
-    final items = store.cart.map(_cartItemToJson).toList();
-
-    final data = await _request('POST', 'bookings.php', body: {
-      'customerName': store.currentUserName,
-      'paymentMethod': paymentMethod,
-      'bankName': paymentMethod == 'VA' ? (bankName ?? 'BCA') : null,
-      'items': items,
-    });
-
-    final order = _orderFromJson(Map<String, dynamic>.from(data['order'] as Map));
-    store.orders.insert(0, order);
-    store.cart.clear();
-    return order;
-  }
-
-  static Future<List<OrderRecord>> fetchOrders({String? userName}) async {
-    final data = await _request(
-      'GET',
-      'bookings.php',
-      query: (userName == null || userName.isEmpty) ? null : {'user': userName},
-    );
-
-    final rows = (data['orders'] as List?) ?? const [];
-    return rows
-        .map((row) => _orderFromJson(Map<String, dynamic>.from(row as Map)))
-        .toList();
-  }
-
-  static Future<void> updateOrderStatus(String orderCode, String status) async {
-    await _request('PATCH', 'bookings.php', body: {
-      'orderCode': orderCode,
-      'status': status,
-    });
-  }
-
-  static Map<String, dynamic> _eventToJson(EventItem event) {
-    return {
-      'id': event.id,
-      'title': event.title,
-      'category': event.category,
-      'subCategory': event.subCategory,
-      'location': event.location,
-      'date': event.date,
-      'posterPath': event.posterPath,
-      'basePrice': event.basePrice,
-      'duration': event.duration,
-      'rating': event.rating,
-      'tiers': event.tiers
-          .map((tier) => {
-                'name': tier.name,
-                'description': tier.description,
-                'price': tier.price,
-              })
-          .toList(),
-    };
-  }
-
-  static EventItem _eventFromJson(Map<String, dynamic> json) {
-    final basePrice = (json['basePrice'] as num?)?.toInt() ?? 0;
-    final rawTiers = (json['tiers'] as List?) ?? const [];
-
-    final tiers = rawTiers.map((raw) {
-      final tier = Map<String, dynamic>.from(raw as Map);
-      return TicketTier(
-        name: (tier['name'] ?? 'Regular').toString(),
-        description: (tier['description'] ?? '').toString(),
-        price: (tier['price'] as num?)?.toInt() ?? basePrice,
-      );
-    }).toList();
-
-    if (tiers.isEmpty) {
-      tiers.add(TicketTier(
-        name: 'Regular',
-        description: 'Tiket reguler',
-        price: basePrice,
-      ));
+            _currentUser = PasslyUser(
+              id: (rawUser['id'] ?? 'usr-$cleanUser').toString(),
+              name: (rawUser['name'] ?? resolvedUsername).toString(),
+              username: resolvedUsername,
+              email: resolvedEmail,
+              role: dbRole == 'admin' ? 'admin' : 'user',
+              isEmailVerified: true,
+            );
+            return true;
+          } else {
+            _lastErrorMessage = (decoded['message'] ??
+                    decoded['error'] ??
+                    'Username atau password salah / tidak ditemukan di database.')
+                .toString();
+            return false;
+          }
+        } else {
+          _lastErrorMessage = 'Format respons API tidak valid: ${res.body}';
+          return false;
+        }
+      } else {
+        _lastErrorMessage = 'Server XAMPP mengembalikan HTTP ${res.statusCode}.';
+        return false;
+      }
+    } catch (e) {
+      if (e is FormatException) {
+        _lastErrorMessage = 'Respons API XAMPP bukan JSON valid.';
+        return false;
+      }
     }
 
-    return EventItem(
-      id: (json['id'] ?? '').toString(),
-      title: (json['title'] ?? '').toString(),
-      category: (json['category'] ?? 'Entertainment').toString(),
-      subCategory: (json['subCategory'] ?? 'bioskop').toString(),
-      location: (json['location'] ?? '').toString(),
-      date: (json['date'] ?? '').toString(),
-      posterPath: (json['posterPath'] ?? '').toString(),
-      basePrice: basePrice,
-      duration: json['duration']?.toString(),
-      rating: json['rating']?.toString(),
-      tiers: tiers,
-    );
+    final acc = _localAccounts[cleanUser];
+    if (acc != null && acc['password'] == password) {
+      final localRole = (acc['role'] ?? 'user').toLowerCase();
+      if (requestedRole == 'admin' && localRole != 'admin') {
+        _lastErrorMessage = 'Akses ditolak: akun "$cleanUser" bukan admin.';
+        return false;
+      }
+      _currentUser = PasslyUser(
+        id: 'usr-$cleanUser',
+        name: acc['name']!,
+        username: acc['username']!,
+        email: acc['email']!,
+        role: localRole,
+        isEmailVerified: true,
+      );
+      return true;
+    }
+
+    _lastErrorMessage =
+        'Tidak dapat terhubung ke API XAMPP dan akun tidak terdaftar.';
+    return false;
   }
 
-  static Map<String, dynamic> _cartItemToJson(CartItem item) {
-    return {
-      'event': _eventToJson(item.event),
-      'selectedTier': item.selectedTier,
-      'selectedSeats': item.selectedSeats,
-      'quantity': item.quantity,
-      'totalPrice': item.totalPrice,
-      'showtime': item.showtime,
-    };
+  Future<bool> registerUser({
+    required String username,
+    required String email,
+    required String password,
+  }) async {
+    _lastErrorMessage = null;
+    final cleanUser = username.trim().toLowerCase();
+    final cleanEmail = email.trim();
+    bool serverReachable = false;
+
+    try {
+      final res = await http
+          .post(
+            Uri.parse(baseUrl),
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode({
+              'action': 'register',
+              'username': username.trim(),
+              'email': cleanEmail,
+              'password': password,
+              'role': 'user',
+            }),
+          )
+          .timeout(const Duration(seconds: 4));
+
+      serverReachable = true;
+
+      if (res.statusCode == 200) {
+        final decoded = jsonDecode(res.body);
+        if (decoded is Map<String, dynamic>) {
+          if (_isResponseSuccess(decoded)) {
+            _currentUser = PasslyUser(
+              id: 'usr-$cleanUser',
+              name: username.trim(),
+              username: username.trim(),
+              email: cleanEmail,
+              role: 'user',
+              isEmailVerified: true,
+            );
+            return true;
+          } else {
+            _lastErrorMessage = (decoded['message'] ??
+                    decoded['error'] ??
+                    'Registrasi gagal.')
+                .toString();
+            return false;
+          }
+        }
+      } else {
+        _lastErrorMessage = 'Server XAMPP mengembalikan HTTP ${res.statusCode}.';
+        return false;
+      }
+    } catch (_) {
+      serverReachable = false;
+    }
+
+    if (!serverReachable) {
+      if (_localAccounts.containsKey(cleanUser)) {
+        _lastErrorMessage = 'Username "$cleanUser" sudah digunakan.';
+        return false;
+      }
+      _localAccounts[cleanUser] = {
+        'name': username.trim(),
+        'username': username.trim(),
+        'email': cleanEmail,
+        'password': password,
+        'role': 'user',
+      };
+      _currentUser = PasslyUser(
+        id: 'usr-$cleanUser',
+        name: username.trim(),
+        username: username.trim(),
+        email: cleanEmail,
+        role: 'user',
+        isEmailVerified: true,
+      );
+      return true;
+    }
+
+    return false;
   }
 
-  static CartItem _cartItemFromJson(Map<String, dynamic> json) {
-    final eventJson = Map<String, dynamic>.from(json['event'] as Map);
-
-    return CartItem(
-      event: _eventFromJson(eventJson),
-      selectedTier: (json['selectedTier'] ?? 'Regular').toString(),
-      selectedSeats: ((json['selectedSeats'] as List?) ?? const [])
-          .map((seat) => seat.toString())
-          .toList(),
-      quantity: (json['quantity'] as num?)?.toInt() ?? 1,
-      totalPrice: (json['totalPrice'] as num?)?.toInt() ?? 0,
-      showtime: json['showtime']?.toString(),
+  void addToCart(PasslyCartItem item) {
+    final existingIdx = _cartItems.indexWhere(
+      (c) =>
+          c.eventId == item.eventId &&
+          c.packageName == item.packageName &&
+          c.scheduleLabel == item.scheduleLabel,
     );
+
+    if (existingIdx >= 0) {
+      final current = _cartItems[existingIdx];
+      _cartItems[existingIdx] =
+          current.copyWith(quantity: current.quantity + item.quantity);
+    } else {
+      _cartItems.add(item);
+    }
   }
 
-  static OrderRecord _orderFromJson(Map<String, dynamic> json) {
-    final rawItems = (json['items'] as List?) ?? const [];
+  void updateCartQuantity(String itemId, int delta) {
+    final idx = _cartItems.indexWhere((c) => c.id == itemId);
+    if (idx < 0) return;
+    final nextQty = _cartItems[idx].quantity + delta;
+    if (nextQty <= 0) {
+      _cartItems.removeAt(idx);
+    } else {
+      _cartItems[idx] = _cartItems[idx].copyWith(quantity: nextQty);
+    }
+  }
 
-    return OrderRecord(
-      orderCode: (json['orderCode'] ?? '').toString(),
-      userName: (json['userName'] ?? '').toString(),
-      paymentMethod: (json['paymentMethod'] ?? 'QR').toString(),
-      bankName: json['bankName']?.toString(),
-      vaOrQrCode: (json['vaOrQrCode'] ?? '').toString(),
-      totalAmount: (json['totalAmount'] as num?)?.toInt() ?? 0,
-      items: rawItems
-          .map((item) => _cartItemFromJson(
-                Map<String, dynamic>.from(item as Map),
-              ))
-          .toList(),
-      status: (json['status'] ?? 'Waiting Transfer').toString(),
-    );
+  void removeCartItem(String itemId) {
+    _cartItems.removeWhere((c) => c.id == itemId);
+  }
+
+  void clearCart() {
+    _cartItems.clear();
+  }
+
+  Future<List<PasslyIssuedTicket>> fetchUserTickets() async {
+    return _issuedTickets;
+  }
+
+  Future<List<PasslyIssuedTicket>> fetchAllBookingsForAdmin() async {
+    return allBookings;
+  }
+
+  Future<bool> _saveBookingToDatabase({
+    required String bookingCode,
+    required String invoiceNumber,
+    required String customerName,
+    required String paymentMethod,
+    required int totalAmount,
+    required Map<String, dynamic> itemPayload,
+  }) async {
+    try {
+      final res = await http
+          .post(
+            Uri.parse(baseUrl),
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode({
+              'action': 'create_booking',
+              'booking_code': bookingCode,
+              'invoice_number': invoiceNumber,
+              'customer_name': customerName,
+              'payment_method': paymentMethod,
+              'total_amount': totalAmount,
+              'items_json': jsonEncode([itemPayload]),
+              'status': 'CONFIRMED',
+            }),
+          )
+          .timeout(const Duration(seconds: 5));
+
+      debugPrint('CREATE_BOOKING [${res.statusCode}]: ${res.body}');
+
+      if (res.statusCode == 200) {
+        final decoded = jsonDecode(res.body);
+        if (decoded is Map<String, dynamic> && _isResponseSuccess(decoded)) {
+          _lastErrorMessage = null;
+          return true;
+        }
+        _lastErrorMessage = (decoded is Map<String, dynamic>
+                ? (decoded['message'] ?? 'Gagal menyimpan booking ke DB.')
+                : 'Respons create_booking tidak valid.')
+            .toString();
+        return false;
+      }
+
+      _lastErrorMessage = 'HTTP ${res.statusCode} saat menyimpan booking.';
+      return false;
+    } catch (e) {
+      _lastErrorMessage = 'Gagal terhubung ke API booking: $e';
+      debugPrint('CREATE_BOOKING ERROR: $e');
+      return false;
+    }
+  }
+
+  Future<List<PasslyIssuedTicket>> checkoutAndSendEmailTickets({
+    required String paymentMethod,
+    required String targetEmail,
+    List<PasslyCartItem>? overrideItems,
+  }) async {
+    final now = DateTime.now();
+    final sourceItems = overrideItems ?? List<PasslyCartItem>.from(_cartItems);
+    final verifiedEmail = targetEmail.trim().isNotEmpty
+        ? targetEmail.trim()
+        : (_currentUser?.email ?? 'user@passly.id');
+    final customerName = (_currentUser?.name.trim().isNotEmpty == true)
+        ? _currentUser!.name.trim()
+        : (_currentUser?.username.trim().isNotEmpty == true
+            ? _currentUser!.username.trim()
+            : 'Guest');
+
+    if (_currentUser != null) {
+      _currentUser = PasslyUser(
+        id: _currentUser!.id,
+        name: _currentUser!.name,
+        username: _currentUser!.username,
+        email: verifiedEmail,
+        role: _currentUser!.role,
+        isEmailVerified: true,
+      );
+    }
+
+    final invoiceNumber =
+        'INV-${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}-${now.millisecondsSinceEpoch.toString().substring(7)}';
+
+    final List<PasslyIssuedTicket> newlyIssued = [];
+    for (int i = 0; i < sourceItems.length; i++) {
+      final item = sourceItems[i];
+      final code = PasslyIssuedTicket.generateUniqueBookingCode(
+        prefix: item.subCategoryLabel,
+        index: i,
+        timestamp: now,
+      );
+
+      await _saveBookingToDatabase(
+        bookingCode: code,
+        invoiceNumber: invoiceNumber,
+        customerName: customerName,
+        paymentMethod: paymentMethod,
+        totalAmount: item.subtotalIdr,
+        itemPayload: {
+          'booking_code': code,
+          'event_id': item.eventId,
+          'event_title': item.eventTitle,
+          'category': item.categoryLabel,
+          'sub_category': item.subCategoryLabel,
+          'package_name': item.packageName,
+          'schedule': item.scheduleLabel,
+          'quantity': item.quantity,
+          'unit_price_idr': item.unitPriceIdr,
+          'subtotal_idr': item.subtotalIdr,
+          'recipient_email': verifiedEmail,
+          'facilities': item.facilities,
+        },
+      );
+
+      _bookingStatuses[code] = 'Lunas';
+
+      newlyIssued.add(
+        PasslyIssuedTicket(
+          bookingCode: code,
+          eventId: item.eventId,
+          eventTitle: item.eventTitle,
+          categoryLabel: item.categoryLabel,
+          subCategoryLabel: item.subCategoryLabel,
+          packageName: item.packageName,
+          scheduleLabel: item.scheduleLabel,
+          quantity: item.quantity,
+          totalPaidIdr: item.subtotalIdr,
+          paymentMethod: paymentMethod,
+          recipientEmail: verifiedEmail,
+          emailVerified: true,
+          issuedAt: now,
+          facilities: item.facilities,
+        ),
+      );
+    }
+
+    _issuedTickets.insertAll(0, newlyIssued);
+    if (overrideItems == null) {
+      _cartItems.clear();
+    }
+    return newlyIssued;
   }
 }

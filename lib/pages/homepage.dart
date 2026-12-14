@@ -1,53 +1,38 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import '../models/passly_models.dart';
 import '../services/api_service.dart';
 import 'cartpage.dart';
+import 'event_details_page.dart';
 import 'loginpage.dart';
 import 'profile_page.dart';
-import 'event_details_page.dart';
-
 
 class HomePage extends StatefulWidget {
-  final PasslyStore store;
-
-  const HomePage({super.key, required this.store});
+  const HomePage({super.key});
 
   @override
   State<HomePage> createState() => _HomePageState();
 }
 
 class _HomePageState extends State<HomePage> {
-  final _searchController = TextEditingController();
-  String _selectedCategory = 'All';
-  String _selectedSubCategory = 'all';
-  bool _loadingEvents = true;
+  final TextEditingController _searchController = TextEditingController();
+  String _selectedMainFilter = 'All';
+  String _selectedSubFilter = 'Semua';
 
-    @override
-  void initState() {
-    super.initState();
-    _loadEvents();
-  }
+  static const List<String> _mainFilters = [
+    'All',
+    'Entertainment',
+    'Sport',
+  ];
 
-  Future<void> _loadEvents() async {
-    try {
-      final events = await ApiService.fetchEvents();
-      if (!mounted) return;
+  static const List<String> _sportSubFilters = [
+    'Semua',
+    'Formula 1',
+    'FIFA World Cup',
+    'Wimbledon',
+  ];
 
-      setState(() {
-        widget.store.events
-          ..clear()
-          ..addAll(events);
-        _loadingEvents = false;
-      });
-    } on ApiException catch (e) {
-      if (!mounted) return;
-      setState(() => _loadingEvents = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.message)),
-      );
-    }
-  }
-
+  bool get _showSportSubMenu => _selectedMainFilter == 'Sport';
 
   @override
   void dispose() {
@@ -55,331 +40,479 @@ class _HomePageState extends State<HomePage> {
     super.dispose();
   }
 
-  List<EventItem> get _filteredEvents {
+  List<PasslyEvent> get _filteredEvents {
     final q = _searchController.text.trim().toLowerCase();
-    return widget.store.events.where((e) {
-      final matchCat = _selectedCategory == 'All' || e.category == _selectedCategory;
-      final matchSub = _selectedSubCategory == 'all' || e.subCategory == _selectedSubCategory;
-      final matchQuery = q.isEmpty ||
-          e.title.toLowerCase().contains(q) ||
-          e.location.toLowerCase().contains(q) ||
-          e.subCategory.toLowerCase().contains(q);
-      return matchCat && matchSub && matchQuery;
+
+    return kPasslyDefaultEvents2026.where((ev) {
+      final matchesMain = switch (_selectedMainFilter) {
+        'All' => true,
+        'Entertainment' => ev.mainCategory == PasslyMainCategory.entertainment,
+        'Sport' => ev.mainCategory == PasslyMainCategory.sport,
+        _ => true,
+      };
+      if (!matchesMain) return false;
+
+      if (_showSportSubMenu) {
+        final matchesSportSub = switch (_selectedSubFilter) {
+          'Semua' => true,
+          'Formula 1' => ev.subCategory == PasslySubCategory.formula1,
+          'FIFA World Cup' => ev.subCategory == PasslySubCategory.fifaWorldCup,
+          'Wimbledon' => ev.subCategory == PasslySubCategory.wimbledonTennis,
+          _ => true,
+        };
+        if (!matchesSportSub) return false;
+      }
+
+      if (q.isEmpty) return true;
+      final hay =
+          '${ev.title} ${ev.subtitle} ${ev.venue} ${ev.location} ${ev.dateLabel}'
+              .toLowerCase();
+      return hay.contains(q);
     }).toList();
+  }
+
+  String _subBadgeText(PasslySubCategory sub) {
+    switch (sub) {
+      case PasslySubCategory.formula1:
+        return 'F1';
+      case PasslySubCategory.fifaWorldCup:
+        return 'FIFA';
+      case PasslySubCategory.wimbledonTennis:
+        return 'TENNIS';
+      case PasslySubCategory.concert2026:
+        return 'KONSER';
+      case PasslySubCategory.cinema:
+        return 'BIOSKOP';
+    }
+  }
+
+  Color _subBadgeColor(PasslySubCategory sub) {
+    switch (sub) {
+      case PasslySubCategory.formula1:
+        return const Color(0xFFDC2626);
+      case PasslySubCategory.fifaWorldCup:
+        return const Color(0xFF2563EB);
+      case PasslySubCategory.wimbledonTennis:
+        return const Color(0xFF15803D);
+      case PasslySubCategory.concert2026:
+        return const Color(0xFF9333EA);
+      case PasslySubCategory.cinema:
+        return const Color(0xFFDB2777);
+    }
+  }
+
+  String _formatShortIdr(int amount) {
+    final s = amount.toString();
+    final buf = StringBuffer();
+    for (int i = 0; i < s.length; i++) {
+      if (i > 0 && (s.length - i) % 3 == 0) buf.write('.');
+      buf.write(s[i]);
+    }
+    return 'Mulai Rp ${buf.toString()}';
+  }
+
+  int _crossAxisCountForWidth(double width) {
+    if (width >= 1100) return 4;
+    if (width >= 760) return 3;
+    return 2;
+  }
+
+  List<String> _posterCandidates(PasslyEvent ev) {
+    final raw = ev.assetPath.trim();
+    final candidates = <String>[];
+
+    void addPath(String p) {
+      if (p.isEmpty) return;
+      final cleaned = p.startsWith('assets/') ? p.substring(7) : p;
+      if (!candidates.contains(cleaned)) candidates.add(cleaned);
+      final withAssets = 'assets/$cleaned';
+      if (!candidates.contains(withAssets)) candidates.add(withAssets);
+    }
+
+    addPath(raw);
+
+    switch (ev.id) {
+      case 'mov-obsession':
+        addPath('poster/images/obsession.jpg');
+        break;
+      case 'mov-annabell':
+        addPath('poster/images/annabel.jpg');
+        break;
+      case 'mov-evil-dead-burn':
+        addPath('poster/images/evil_dead.jpg');
+        break;
+      case 'conc-eras-2026':
+        addPath('poster/images/eras_tour.jpg');
+        break;
+      case 'conc-guts-2026':
+        addPath('poster/images/olivia.jpg');
+        addPath('poster/images/coldplay.jpg');
+        break;
+      case 'f1-sg-2026':
+        addPath('poster/images/f1_singapore.jpg');
+        break;
+      case 'f1-gb-2026':
+        addPath('poster/images/f1_silverstone.jpg');
+        break;
+      case 'f1-it-2026':
+        addPath('poster/images/f1_monza.jpg');
+        break;
+      case 'fifa-wc-2026':
+        addPath('poster/images/football.jpg');
+        break;
+      case 'wimbledon-2026':
+        addPath('poster/images/tennis.jpg');
+        break;
+      default:
+        break;
+    }
+
+    return candidates;
+  }
+
+  Widget _buildSingleAsset(String path, Widget onErrorWidget) {
+    final webPath = path.startsWith('assets/') ? path : 'assets/$path';
+    if (kIsWeb) {
+      return Image.network(
+        webPath,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => Image.asset(
+          path,
+          fit: BoxFit.cover,
+          errorBuilder: (_, __, ___) => onErrorWidget,
+        ),
+      );
+    }
+
+    return Image.asset(
+      path,
+      fit: BoxFit.cover,
+      errorBuilder: (_, __, ___) => Image.asset(
+        webPath,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => onErrorWidget,
+      ),
+    );
+  }
+
+  Widget _buildPosterImage(PasslyEvent ev) {
+    final fallbackBox = Container(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [
+            _subBadgeColor(ev.subCategory).withValues(alpha: 0.65),
+            const Color(0xFF2E1759),
+          ],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+      ),
+      padding: const EdgeInsets.fromLTRB(12, 36, 12, 10),
+      alignment: Alignment.center,
+      child: Text(
+        ev.title,
+        textAlign: TextAlign.center,
+        maxLines: 3,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(
+          color: Colors.white,
+          fontWeight: FontWeight.w800,
+          fontSize: 13,
+        ),
+      ),
+    );
+
+    final candidates = _posterCandidates(ev);
+    Widget current = fallbackBox;
+    for (int i = candidates.length - 1; i >= 0; i--) {
+      current = _buildSingleAsset(candidates[i], current);
+    }
+    return current;
   }
 
   @override
   Widget build(BuildContext context) {
+    final api = PasslyApiService.instance;
+    final cartCount = api.totalCartCount;
+    final ticketCount = api.issuedTickets.length;
     final events = _filteredEvents;
+    final usernameLabel = api.currentUser?.username.isNotEmpty == true
+        ? api.currentUser!.username
+        : 'user';
 
     return Scaffold(
-      backgroundColor: const Color(0xFF120A22),
+      backgroundColor: const Color(0xFF120826),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF1E1238),
+        backgroundColor: const Color(0xFF1D0D3B),
         foregroundColor: Colors.white,
+        automaticallyImplyLeading: false,
+        elevation: 0,
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
               'PASSLY',
-              style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1.2, fontSize: 18),
+              style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18),
             ),
             Text(
-              'Hai, ${widget.store.currentUserName} • Cinema, Concert, F1, FIFA & Wimbledon',
-              style: const TextStyle(color: Colors.white60, fontSize: 11),
+              'Hai, $usernameLabel',
+              style: const TextStyle(color: Colors.white70, fontSize: 11),
             ),
           ],
         ),
         actions: [
           IconButton(
-            tooltip: 'Profile',
-            icon: const Icon(Icons.person_outline),
-            onPressed: () async {
-              await Navigator.push(
+            onPressed: () {
+              Navigator.push(
                 context,
-                MaterialPageRoute(builder: (_) => ProfilePage(store: widget.store)),
-              );
-              setState(() {});
+                MaterialPageRoute(builder: (_) => const ProfilePage()),
+              ).then((_) => setState(() {}));
             },
-          ),
-          Stack(
-            alignment: Alignment.center,
-            children: [
-              IconButton(
-                tooltip: 'Cart',
-                icon: const Icon(Icons.shopping_bag_outlined),
-                onPressed: () async {
-                  await Navigator.push(
-                    context,
-                   MaterialPageRoute(builder: (_) => CartPage(store: widget.store)),
-                  );
-                  setState(() {});
-                },
-              ),
-              if (widget.store.cartTotalTickets > 0)
-                Positioned(
-                  right: 6,
-                  top: 8,
-                  child: Container(
-                    padding: const EdgeInsets.all(4),
-                    decoration: const BoxDecoration(color: Colors.deepPurpleAccent, shape: BoxShape.circle),
-                    child: Text(
-                      '${widget.store.cartTotalTickets}',
-                      style: const TextStyle(color: Colors.black, fontSize: 10, fontWeight: FontWeight.bold),
-                    ),
-                  ),
-                ),
-            ],
+            icon: Badge(
+              isLabelVisible: ticketCount > 0,
+              label: Text('$ticketCount'),
+              child: const Icon(Icons.person_outline),
+            ),
+            tooltip: 'Profile & QR Tickets',
           ),
           IconButton(
-            tooltip: 'Logout',
-            icon: const Icon(Icons.logout),
             onPressed: () {
-              Navigator.pushReplacement(
+              Navigator.push(
                 context,
-                MaterialPageRoute(builder: (_) => LoginPage(store: widget.store)),
+                MaterialPageRoute(builder: (_) => const CartPage()),
+              ).then((_) => setState(() {}));
+            },
+            icon: Badge(
+              isLabelVisible: cartCount > 0,
+              label: Text('$cartCount'),
+              child: const Icon(Icons.shopping_bag_outlined),
+            ),
+            tooltip: 'Keranjang',
+          ),
+          IconButton(
+            onPressed: () {
+              api.logout();
+              Navigator.pushAndRemoveUntil(
+                context,
+                MaterialPageRoute(builder: (_) => const LoginPage()),
+                (route) => false,
               );
             },
+            icon: const Icon(Icons.logout),
+            tooltip: 'Logout',
           ),
         ],
       ),
-      body: Column(
-        children: [
-          Container(
-            color: const Color(0xFF1A1030),
-            padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-            child: Column(
-              children: [
-                TextField(
-                  controller: _searchController,
-                  onChanged: (_) => setState(() {}),
-                  style: const TextStyle(color: Colors.white),
-                  decoration: InputDecoration(
-                    hintText: 'Cari film bioskop, konser, F1, FIFA, Wimbledon, atau lokasi...',
-                    hintStyle: const TextStyle(color: Colors.white54, fontSize: 13),
-                    prefixIcon: const Icon(Icons.search, color: Colors.purpleAccent),
-                    suffixIcon: _searchController.text.isEmpty
-                        ? null
-                        : IconButton(
-                            icon: const Icon(Icons.clear, color: Colors.white54),
-                            onPressed: () {
-                              _searchController.clear();
-                              setState(() {});
-                            },
-                          ),
-                    filled: true,
-                    fillColor: const Color(0xFF120A22),
-                    contentPadding: const EdgeInsets.symmetric(vertical: 10),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide.none,
-                    ),
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final cols = _crossAxisCountForWidth(constraints.maxWidth);
+          return ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              TextField(
+                controller: _searchController,
+                onChanged: (_) => setState(() {}),
+                style: const TextStyle(color: Colors.white, fontSize: 13.5),
+                decoration: InputDecoration(
+                  hintText: 'Cari',
+                  hintStyle:
+                      const TextStyle(color: Colors.white54, fontSize: 13),
+                  prefixIcon: const Icon(Icons.search, color: Colors.white70),
+                  filled: true,
+                  fillColor: const Color(0xFF241247),
+                  contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide:
+                        BorderSide(color: Colors.white.withValues(alpha: 0.16)),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide:
+                        BorderSide(color: Colors.white.withValues(alpha: 0.16)),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(color: Color(0xFFA855F7)),
                   ),
                 ),
-                const SizedBox(height: 10),
-                Row(
-                  children: ['All', 'Entertainment', 'Sport'].map((cat) {
-                    final active = _selectedCategory == cat;
-                    return Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: ChoiceChip(
-                        label: Text(cat),
-                        selected: active,
-                        selectedColor: Colors.purpleAccent,
-                        backgroundColor: const Color(0xFF120A22),
-                        labelStyle: TextStyle(
-                          color: active ? Colors.black : Colors.white,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 12,
-                        ),
-                        onSelected: (_) => setState(() {
-                          _selectedCategory = cat;
-                          _selectedSubCategory = 'all';
-                        }),
+              ),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: _mainFilters.map((f) {
+                  final active = _selectedMainFilter == f;
+                  return ChoiceChip(
+                    label: Text(active ? '✓ $f' : f),
+                    selected: active,
+                    onSelected: (_) => setState(() {
+                      _selectedMainFilter = f;
+                      _selectedSubFilter = 'Semua';
+                    }),
+                    selectedColor: const Color(0xFF7E22CE),
+                    backgroundColor: const Color(0xFF241247),
+                    shape: StadiumBorder(
+                      side: BorderSide(
+                        color: active
+                            ? const Color(0xFFC084FC)
+                            : Colors.white.withValues(alpha: 0.25),
                       ),
-                    );
-                  }).toList(),
-                ),
+                    ),
+                    labelStyle: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 12,
+                    ),
+                  );
+                }).toList(),
+              ),
+              if (_showSportSubMenu) ...[
                 const SizedBox(height: 8),
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: [
-                      _subFilterChip('all', 'Semua'),
-                      _subFilterChip('bioskop', 'Bioskop'),
-                      _subFilterChip('konser', 'Konser'),
-                      _subFilterChip('f1', 'Formula 1'),
-                      _subFilterChip('fifa', 'FIFA World Cup'),
-                      _subFilterChip('tennis', 'Wimbledon'),
-                    ],
+                SizedBox(
+                  height: 36,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    itemCount: _sportSubFilters.length,
+                    separatorBuilder: (_, __) => const SizedBox(width: 8),
+                    itemBuilder: (_, idx) {
+                      final sub = _sportSubFilters[idx];
+                      final active = _selectedSubFilter == sub;
+                      return ChoiceChip(
+                        label: Text(active ? '✓ $sub' : sub),
+                        selected: active,
+                        onSelected: (_) =>
+                            setState(() => _selectedSubFilter = sub),
+                        selectedColor: const Color(0xFF6D28D9),
+                        backgroundColor: const Color(0xFF1D0E3A),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          side: BorderSide(
+                            color: active
+                                ? const Color(0xFFD8B4FE)
+                                : Colors.white.withValues(alpha: 0.22),
+                          ),
+                        ),
+                        labelStyle: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 11.5,
+                        ),
+                      );
+                    },
                   ),
                 ),
               ],
-            ),
-          ),
-                  Expanded(
-            child: _loadingEvents
-                ? const Center(child: CircularProgressIndicator())
-                : events.isEmpty
-                    ? const Center(
-                        child: Text(
-                          'Acara tidak ditemukan.',
-                          style: TextStyle(color: Colors.white60),
+              const SizedBox(height: 16),
+              GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: events.length,
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: cols,
+                  crossAxisSpacing: 12,
+                  mainAxisSpacing: 14,
+                  childAspectRatio: 0.72,
+                ),
+                itemBuilder: (_, idx) {
+                  final ev = events[idx];
+                  return GestureDetector(
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => EventDetailsPage(event: ev),
                         ),
-                      )
-                    : GridView.builder(
-                        padding: const EdgeInsets.all(14),
-                        gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                          maxCrossAxisExtent: 260,
-                          childAspectRatio: 0.62,
-                          crossAxisSpacing: 14,
-                          mainAxisSpacing: 14,
-                        ),
-                        itemCount: events.length,
-                        itemBuilder: (context, index) => _buildPosterCard(events[index]),
-                      ),
-          ),
-        ]
-      ),
-    );
-  }
-
-  Widget _subFilterChip(String key, String label) {
-    final active = _selectedSubCategory == key;
-    return Padding(
-      padding: const EdgeInsets.only(right: 8),
-      child: FilterChip(
-        label: Text(label),
-        selected: active,
-        selectedColor: Colors.deepPurpleAccent,
-        checkmarkColor: Colors.white,
-        backgroundColor: const Color(0xFF251745),
-        labelStyle: const TextStyle(color: Colors.white, fontSize: 11),
-        onSelected: (_) => setState(() => _selectedSubCategory = key),
-      ),
-    );
-  }
-
-  Widget _buildPosterCard(EventItem event) {
-    return GestureDetector(
-                 onTap: () async {
-        await Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) => EventDetailPage(
-              event: event,
-              store: widget.store,
-            ),
-          ),
-        );
-        setState(() {});
-      },
-      child: Container(
-        decoration: BoxDecoration(
-          color: const Color(0xFF1E1238),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.deepPurpleAccent.withValues(alpha: 0.28)),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.35),
-              blurRadius: 8,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  ClipRRect(
-                    borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
-                    child: Image.asset(
-                      event.posterPath,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => Container(
-                        color: const Color(0xFF2A1952),
-                        alignment: Alignment.center,
-                        child: const Icon(Icons.broken_image, color: Colors.white38, size: 36),
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    top: 8,
-                    left: 8,
+                      ).then((_) => setState(() {}));
+                    },
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.75),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        event.subCategory.toUpperCase(),
-                        style: const TextStyle(
-                          color: Colors.purpleAccent,
-                          fontSize: 10,
-                          fontWeight: FontWeight.bold,
+                        color: const Color(0xFF211042),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.14),
                         ),
                       ),
-                    ),
-                  ),
-                  if (event.rating != null)
-                    Positioned(
-                      top: 8,
-                      right: 8,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: Colors.amber.shade700,
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        child: Text(
-                          event.rating!,
-                          style: const TextStyle(
-                            color: Colors.black,
-                            fontSize: 10,
-                            fontWeight: FontWeight.bold,
+                      clipBehavior: Clip.antiAlias,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Stack(
+                              fit: StackFit.expand,
+                              children: [
+                                _buildPosterImage(ev),
+                                Positioned(
+                                  left: 8,
+                                  top: 8,
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 7,
+                                      vertical: 3,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: _subBadgeColor(ev.subCategory),
+                                      borderRadius: BorderRadius.circular(5),
+                                    ),
+                                    child: Text(
+                                      _subBadgeText(ev.subCategory),
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 9.5,
+                                        fontWeight: FontWeight.w900,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  ev.title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 12.5,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  '${ev.dateLabel} • ${ev.venue}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    color: Colors.white60,
+                                    fontSize: 10.5,
+                                  ),
+                                ),
+                                const SizedBox(height: 3),
+                                Text(
+                                  _formatShortIdr(ev.basePriceIdr),
+                                  style: const TextStyle(
+                                    color: Color(0xFFC084FC),
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 11,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                ],
+                  );
+                },
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(10),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    event.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    '${event.date} • ${event.location}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Colors.white60, fontSize: 11),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    'Mulai ${ApiService.formatRupiah(event.basePrice)}',
-                    style: const TextStyle(
-                      color: Colors.deepPurpleAccent,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 12,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
+            ],
+          );
+        },
       ),
     );
   }
