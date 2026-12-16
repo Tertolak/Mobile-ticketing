@@ -7,7 +7,14 @@ class PasslyApiService {
   PasslyApiService._();
   static final PasslyApiService instance = PasslyApiService._();
 
-  static const String baseUrl = 'http://localhost/passly_api/api.php';
+  // Server API dijalankan dengan: php -S 0.0.0.0:8090 -t api
+  // Android emulator memakai 10.0.2.2 untuk menjangkau komputer.
+  static String get baseUrl {
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+      return 'http://10.0.2.2:8090/api.php';
+    }
+    return 'http://localhost:8090/api.php';
+  }
 
   PasslyUser? _currentUser;
   String? _lastErrorMessage;

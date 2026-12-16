@@ -8,6 +8,14 @@ ALTER TABLE events
 ALTER TABLE bookings
   ADD COLUMN bank_name VARCHAR(20) DEFAULT NULL AFTER payment_method;
 
+-- Aplikasi memakai 1 nomor invoice untuk semua item di keranjang
+-- (1 booking per item), jadi invoice_number tidak boleh unik.
+ALTER TABLE bookings DROP INDEX invoice_number;
+
+-- Email dipakai saat daftar akun baru.
+ALTER TABLE user
+  ADD COLUMN email VARCHAR(100) DEFAULT NULL AFTER username;
+
 UPDATE events SET poster_path = CASE id
   WHEN 'bio-1'            THEN 'poster/images/evil_dead.jpg'
   WHEN 'bio-2'            THEN 'poster/images/summer_pretty.jpg'
