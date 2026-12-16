@@ -3,6 +3,20 @@ import '../models/passly_models.dart';
 import '../services/api_service.dart';
 import 'loginpage.dart';
 
+const _espressoBg = Color(0xFF160E0A);
+const _espressoBar = Color(0xFF1E130D);
+const _mochaCard = Color(0xFF251811);
+const _mochaElevated = Color(0xFF2F1F16);
+const _espressoInput = Color(0xFF1B110B);
+const _espressoBorder = Color(0xFF4A3325);
+const _caramelAccent = Color(0xFFC68B59);
+const _caramelDeep = Color(0xFF8C5832);
+const _espressoWhite = Color(0xFFFFF8F2);
+const _espressoSoft = Color(0xFFE6D7C8);
+const _espressoMuted = Color(0xFFB9A390);
+const _sandHighlight = Color(0xFFE8C39E);
+const _mintPrice = Color(0xFF7DD3A7);
+
 class AdminPage extends StatefulWidget {
   const AdminPage({super.key});
 
@@ -23,7 +37,7 @@ class _AdminPageState extends State<AdminPage> {
   PasslySubCategory _selectedSub = PasslySubCategory.formula1;
 
   late List<PasslyEvent> _events;
-  int _activeTab = 0; // 0 = Kelola Event, 1 = Daftar Booking
+  int _activeTab = 0;
   String _bookingFilter = 'Semua';
 
   @override
@@ -35,7 +49,11 @@ class _AdminPageState extends State<AdminPage> {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Akses ditolak: halaman Admin khusus akun admin.'),
+            backgroundColor: _mochaElevated,
+            content: Text(
+              'Akses ditolak: halaman Admin khusus akun admin.',
+              style: TextStyle(color: _espressoWhite),
+            ),
           ),
         );
         Navigator.pushAndRemoveUntil(
@@ -61,7 +79,13 @@ class _AdminPageState extends State<AdminPage> {
     final title = _titleController.text.trim();
     if (title.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Isi judul event terlebih dahulu.')),
+        const SnackBar(
+          backgroundColor: _mochaElevated,
+          content: Text(
+            'Isi judul event terlebih dahulu.',
+            style: TextStyle(color: _espressoWhite),
+          ),
+        ),
       );
       return;
     }
@@ -113,45 +137,72 @@ class _AdminPageState extends State<AdminPage> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF211042),
+        backgroundColor: _mochaCard,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: const BorderSide(color: _espressoBorder),
+        ),
         title: Text(
           ticket.bookingCode,
           style: const TextStyle(
-              color: Colors.white, fontWeight: FontWeight.bold),
+            color: _espressoWhite,
+            fontWeight: FontWeight.bold,
+          ),
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Event: ${ticket.eventTitle}',
-                style: const TextStyle(color: Colors.white, fontSize: 13)),
-            Text('Paket/Kursi: ${ticket.packageName}',
-                style: const TextStyle(color: Colors.white70, fontSize: 12.5)),
-            Text('Jadwal: ${ticket.scheduleLabel}',
-                style: const TextStyle(color: Colors.white70, fontSize: 12.5)),
-            Text('Pemesan/Email: ${ticket.recipientEmail}',
-                style: const TextStyle(color: Colors.white70, fontSize: 12.5)),
-            Text('Metode: ${ticket.paymentMethod}',
-                style: const TextStyle(color: Colors.white70, fontSize: 12.5)),
-            Text('Jumlah: ${ticket.quantity} tiket',
-                style: const TextStyle(color: Colors.white70, fontSize: 12.5)),
-            Text('Total: ${_formatIdr(ticket.totalPaidIdr)}',
-                style: const TextStyle(
-                    color: Color(0xFF6EE7B7),
-                    fontWeight: FontWeight.bold,
-                    fontSize: 13)),
+            Text(
+              'Event: ${ticket.eventTitle}',
+              style: const TextStyle(color: _espressoWhite, fontSize: 13),
+            ),
+            Text(
+              'Paket/Kursi: ${ticket.packageName}',
+              style: const TextStyle(color: _espressoSoft, fontSize: 12.5),
+            ),
+            Text(
+              'Jadwal: ${ticket.scheduleLabel}',
+              style: const TextStyle(color: _espressoSoft, fontSize: 12.5),
+            ),
+            Text(
+              'Pemesan/Email: ${ticket.recipientEmail}',
+              style: const TextStyle(color: _espressoSoft, fontSize: 12.5),
+            ),
+            Text(
+              'Metode: ${ticket.paymentMethod}',
+              style: const TextStyle(color: _espressoSoft, fontSize: 12.5),
+            ),
+            Text(
+              'Jumlah: ${ticket.quantity} tiket',
+              style: const TextStyle(color: _espressoSoft, fontSize: 12.5),
+            ),
+            Text(
+              'Total: ${_formatIdr(ticket.totalPaidIdr)}',
+              style: const TextStyle(
+                color: _mintPrice,
+                fontWeight: FontWeight.bold,
+                fontSize: 13,
+              ),
+            ),
             const SizedBox(height: 6),
-            Text('Status: $status',
-                style: const TextStyle(
-                    color: Color(0xFFC084FC),
-                    fontWeight: FontWeight.bold,
-                    fontSize: 12.5)),
+            Text(
+              'Status: $status',
+              style: const TextStyle(
+                color: _sandHighlight,
+                fontWeight: FontWeight.bold,
+                fontSize: 12.5,
+              ),
+            ),
           ],
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Tutup', style: TextStyle(color: Colors.white70)),
+            child: const Text(
+              'Tutup',
+              style: TextStyle(color: _espressoSoft),
+            ),
           ),
         ],
       ),
@@ -171,11 +222,11 @@ class _AdminPageState extends State<AdminPage> {
   Color _statusColor(String status) {
     switch (status) {
       case 'Lunas':
-        return const Color(0xFF15803D);
+        return const Color(0xFF2E6F4E);
       case 'Dibatalkan':
-        return const Color(0xFFB91C1C);
+        return const Color(0xFF8A3324);
       default:
-        return const Color(0xFFB45309);
+        return _caramelDeep;
     }
   }
 
@@ -183,9 +234,11 @@ class _AdminPageState extends State<AdminPage> {
   Widget build(BuildContext context) {
     if (!PasslyApiService.instance.isCurrentUserAdmin) {
       return const Scaffold(
-        backgroundColor: Color(0xFF120826),
+        backgroundColor: _espressoBg,
         body: Center(
-          child: CircularProgressIndicator(color: Color(0xFFD946EF)),
+          child: CircularProgressIndicator(
+            color: _caramelAccent,
+          ),
         ),
       );
     }
@@ -199,10 +252,10 @@ class _AdminPageState extends State<AdminPage> {
     }).toList();
 
     return Scaffold(
-      backgroundColor: const Color(0xFF120826),
+      backgroundColor: _espressoBg,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF1D0D3B),
-        foregroundColor: Colors.white,
+        backgroundColor: _espressoBar,
+        foregroundColor: _espressoWhite,
         automaticallyImplyLeading: false,
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -215,7 +268,7 @@ class _AdminPageState extends State<AdminPage> {
               adminUser != null
                   ? 'Admin: ${adminUser.username} (${adminUser.email})'
                   : 'Mode Kelola Event & Booking 2026',
-              style: const TextStyle(color: Colors.white60, fontSize: 11),
+              style: const TextStyle(color: _espressoMuted, fontSize: 11),
             ),
           ],
         ),
@@ -240,9 +293,9 @@ class _AdminPageState extends State<AdminPage> {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: const Color(0xFF211042),
+              color: _mochaCard,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: Colors.white12),
+              border: Border.all(color: _espressoBorder),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -264,10 +317,13 @@ class _AdminPageState extends State<AdminPage> {
                   label: const Center(child: Text('Kelola Event')),
                   selected: _activeTab == 0,
                   onSelected: (_) => setState(() => _activeTab = 0),
-                  selectedColor: const Color(0xFF7C3AED),
-                  backgroundColor: const Color(0xFF211042),
-                  labelStyle: const TextStyle(
-                    color: Colors.white,
+                  selectedColor: _caramelAccent,
+                  backgroundColor: _mochaCard,
+                  side: BorderSide(
+                    color: _activeTab == 0 ? _sandHighlight : _espressoBorder,
+                  ),
+                  labelStyle: TextStyle(
+                    color: _activeTab == 0 ? _espressoBg : _espressoWhite,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -280,10 +336,13 @@ class _AdminPageState extends State<AdminPage> {
                   ),
                   selected: _activeTab == 1,
                   onSelected: (_) => setState(() => _activeTab = 1),
-                  selectedColor: const Color(0xFF0D9488),
-                  backgroundColor: const Color(0xFF211042),
+                  selectedColor: _caramelDeep,
+                  backgroundColor: _mochaCard,
+                  side: BorderSide(
+                    color: _activeTab == 1 ? _sandHighlight : _espressoBorder,
+                  ),
                   labelStyle: const TextStyle(
-                    color: Colors.white,
+                    color: _espressoWhite,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -295,11 +354,9 @@ class _AdminPageState extends State<AdminPage> {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: const Color(0xFF1D0E3A),
+                color: _mochaCard,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: const Color(0xFF7C3AED).withValues(alpha: 0.5),
-                ),
+                border: Border.all(color: _espressoBorder),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -307,14 +364,16 @@ class _AdminPageState extends State<AdminPage> {
                   const Text(
                     'TAMBAH EVENT BARU (2026)',
                     style: TextStyle(
-                      color: Colors.white,
+                      color: _espressoWhite,
                       fontWeight: FontWeight.bold,
                       fontSize: 13.5,
                     ),
                   ),
                   const SizedBox(height: 12),
                   _inputField(
-                      _titleController, 'Judul Event (contoh: F1 Monza 2026)'),
+                    _titleController,
+                    'Judul Event (contoh: F1 Monza 2026)',
+                  ),
                   const SizedBox(height: 10),
                   Row(
                     children: [
@@ -331,16 +390,20 @@ class _AdminPageState extends State<AdminPage> {
                   _inputField(_venueController, 'Venue / Lokasi'),
                   const SizedBox(height: 10),
                   _inputField(
-                      _assetController, 'Asset Poster (poster/images/...)'),
+                    _assetController,
+                    'Asset Poster (poster/images/...)',
+                  ),
                   const SizedBox(height: 12),
                   Row(
                     children: [
                       Expanded(
                         child: DropdownButtonFormField<PasslyMainCategory>(
                           initialValue: _selectedMain,
-                          dropdownColor: const Color(0xFF241247),
+                          dropdownColor: _mochaElevated,
                           style: const TextStyle(
-                              color: Colors.white, fontSize: 13),
+                            color: _espressoWhite,
+                            fontSize: 13,
+                          ),
                           decoration: _dropdownDecoration('Kategori Utama'),
                           items: PasslyMainCategory.values
                               .map((m) => DropdownMenuItem(
@@ -359,9 +422,11 @@ class _AdminPageState extends State<AdminPage> {
                       Expanded(
                         child: DropdownButtonFormField<PasslySubCategory>(
                           initialValue: _selectedSub,
-                          dropdownColor: const Color(0xFF241247),
+                          dropdownColor: _mochaElevated,
                           style: const TextStyle(
-                              color: Colors.white, fontSize: 13),
+                            color: _espressoWhite,
+                            fontSize: 13,
+                          ),
                           decoration: _dropdownDecoration('Subkategori'),
                           items: PasslySubCategory.values
                               .map((s) => DropdownMenuItem(
@@ -389,8 +454,8 @@ class _AdminPageState extends State<AdminPage> {
                         style: TextStyle(fontWeight: FontWeight.bold),
                       ),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF7C3AED),
-                        foregroundColor: Colors.white,
+                        backgroundColor: _caramelAccent,
+                        foregroundColor: _espressoBg,
                         padding: const EdgeInsets.symmetric(vertical: 12),
                       ),
                     ),
@@ -402,7 +467,7 @@ class _AdminPageState extends State<AdminPage> {
             const Text(
               'DAFTAR EVENT TERDAFTAR',
               style: TextStyle(
-                color: Colors.white70,
+                color: _espressoSoft,
                 fontSize: 12,
                 fontWeight: FontWeight.w800,
               ),
@@ -413,9 +478,9 @@ class _AdminPageState extends State<AdminPage> {
                 margin: const EdgeInsets.only(bottom: 10),
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF211042),
+                  color: _mochaCard,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: Colors.white12),
+                  border: Border.all(color: _espressoBorder),
                 ),
                 child: Row(
                   children: [
@@ -426,7 +491,7 @@ class _AdminPageState extends State<AdminPage> {
                           Text(
                             '${ev.mainCategory.label} • ${ev.subCategory.label}',
                             style: const TextStyle(
-                              color: Color(0xFFC084FC),
+                              color: _sandHighlight,
                               fontSize: 10.5,
                               fontWeight: FontWeight.bold,
                             ),
@@ -435,7 +500,7 @@ class _AdminPageState extends State<AdminPage> {
                           Text(
                             ev.title,
                             style: const TextStyle(
-                              color: Colors.white,
+                              color: _espressoWhite,
                               fontWeight: FontWeight.bold,
                               fontSize: 14,
                             ),
@@ -443,7 +508,7 @@ class _AdminPageState extends State<AdminPage> {
                           Text(
                             '${ev.dateLabel} • ${ev.venue} • ${_formatIdr(ev.basePriceIdr)}',
                             style: const TextStyle(
-                              color: Colors.white60,
+                              color: _espressoMuted,
                               fontSize: 11.5,
                             ),
                           ),
@@ -452,8 +517,10 @@ class _AdminPageState extends State<AdminPage> {
                     ),
                     IconButton(
                       onPressed: () => _deleteEvent(ev.id),
-                      icon: const Icon(Icons.delete_outline,
-                          color: Color(0xFFFCA5A5)),
+                      icon: const Icon(
+                        Icons.delete_outline,
+                        color: Color(0xFFE5988B),
+                      ),
                     ),
                   ],
                 ),
@@ -463,33 +530,38 @@ class _AdminPageState extends State<AdminPage> {
             Wrap(
               spacing: 8,
               children: ['Semua', 'Lunas', 'Menunggu', 'Dibatalkan']
-                  .map((st) => ChoiceChip(
-                        label: Text(st),
-                        selected: _bookingFilter == st,
-                        onSelected: (_) => setState(() => _bookingFilter = st),
-                        selectedColor: const Color(0xFF0D9488),
-                        backgroundColor: const Color(0xFF211042),
-                        labelStyle: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ))
-                  .toList(),
+                  .map((st) {
+                final isSelected = _bookingFilter == st;
+                return ChoiceChip(
+                  label: Text(st),
+                  selected: isSelected,
+                  onSelected: (_) => setState(() => _bookingFilter = st),
+                  selectedColor: _caramelAccent,
+                  backgroundColor: _mochaCard,
+                  side: BorderSide(
+                    color: isSelected ? _sandHighlight : _espressoBorder,
+                  ),
+                  labelStyle: TextStyle(
+                    color: isSelected ? _espressoBg : _espressoWhite,
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                  ),
+                );
+              }).toList(),
             ),
             const SizedBox(height: 12),
             if (filteredBookings.isEmpty)
               Container(
                 padding: const EdgeInsets.all(24),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF211042),
+                  color: _mochaCard,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: Colors.white12),
+                  border: Border.all(color: _espressoBorder),
                 ),
                 child: const Text(
                   'Belum ada data booking untuk filter ini.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.white60, fontSize: 13),
+                  style: TextStyle(color: _espressoMuted, fontSize: 13),
                 ),
               )
             else
@@ -499,9 +571,9 @@ class _AdminPageState extends State<AdminPage> {
                   margin: const EdgeInsets.only(bottom: 12),
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF211042),
+                    color: _mochaCard,
                     borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: Colors.white12),
+                    border: Border.all(color: _espressoBorder),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -512,7 +584,7 @@ class _AdminPageState extends State<AdminPage> {
                             child: Text(
                               bk.bookingCode,
                               style: const TextStyle(
-                                color: Color(0xFFC4B5FD),
+                                color: _sandHighlight,
                                 fontWeight: FontWeight.w900,
                                 fontSize: 12.5,
                               ),
@@ -520,7 +592,9 @@ class _AdminPageState extends State<AdminPage> {
                           ),
                           Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 8, vertical: 3),
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
                             decoration: BoxDecoration(
                               color: _statusColor(st),
                               borderRadius: BorderRadius.circular(8),
@@ -528,7 +602,7 @@ class _AdminPageState extends State<AdminPage> {
                             child: Text(
                               st,
                               style: const TextStyle(
-                                color: Colors.white,
+                                color: _espressoWhite,
                                 fontSize: 10.5,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -540,7 +614,7 @@ class _AdminPageState extends State<AdminPage> {
                       Text(
                         bk.eventTitle,
                         style: const TextStyle(
-                          color: Colors.white,
+                          color: _espressoWhite,
                           fontWeight: FontWeight.bold,
                           fontSize: 14.5,
                         ),
@@ -548,14 +622,17 @@ class _AdminPageState extends State<AdminPage> {
                       Text(
                         '${bk.packageName} • ${bk.quantity} tiket',
                         style: const TextStyle(
-                            color: Colors.white70, fontSize: 12),
+                          color: _espressoSoft,
+                          fontSize: 12,
+                        ),
                       ),
                       Text(
                         'Pemesan: ${bk.recipientEmail} • ${_formatIdr(bk.totalPaidIdr)}',
                         style: const TextStyle(
-                            color: Color(0xFF6EE7B7),
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600),
+                          color: _mintPrice,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                       const SizedBox(height: 10),
                       Wrap(
@@ -565,43 +642,57 @@ class _AdminPageState extends State<AdminPage> {
                           OutlinedButton(
                             onPressed: () => _showBookingDetail(bk),
                             style: OutlinedButton.styleFrom(
-                              foregroundColor: Colors.white,
-                              side: const BorderSide(color: Colors.white24),
+                              foregroundColor: _espressoWhite,
+                              side: const BorderSide(color: _espressoBorder),
                               visualDensity: VisualDensity.compact,
                             ),
-                            child: const Text('Detail',
-                                style: TextStyle(fontSize: 11.5)),
+                            child: const Text(
+                              'Detail',
+                              style: TextStyle(fontSize: 11.5),
+                            ),
                           ),
                           if (st != 'Lunas')
                             ElevatedButton(
-                              onPressed: () => setState(() =>
-                                  api.setBookingStatus(bk.bookingCode, 'Lunas')),
+                              onPressed: () => setState(
+                                () => api.setBookingStatus(
+                                    bk.bookingCode, 'Lunas'),
+                              ),
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xFF15803D),
-                                foregroundColor: Colors.white,
+                                backgroundColor: const Color(0xFF2E6F4E),
+                                foregroundColor: _espressoWhite,
                                 visualDensity: VisualDensity.compact,
                               ),
-                              child: const Text('Tandai Lunas',
-                                  style: TextStyle(fontSize: 11.5)),
+                              child: const Text(
+                                'Tandai Lunas',
+                                style: TextStyle(fontSize: 11.5),
+                              ),
                             ),
                           if (st != 'Dibatalkan')
                             OutlinedButton(
-                              onPressed: () => setState(() => api.setBookingStatus(
-                                  bk.bookingCode, 'Dibatalkan')),
+                              onPressed: () => setState(
+                                () => api.setBookingStatus(
+                                    bk.bookingCode, 'Dibatalkan'),
+                              ),
                               style: OutlinedButton.styleFrom(
-                                foregroundColor: const Color(0xFFFCA5A5),
+                                foregroundColor: const Color(0xFFE5988B),
                                 side: const BorderSide(
-                                    color: Color(0xFFFCA5A5)),
+                                    color: Color(0xFFE5988B)),
                                 visualDensity: VisualDensity.compact,
                               ),
-                              child: const Text('Batalkan',
-                                  style: TextStyle(fontSize: 11.5)),
+                              child: const Text(
+                                'Batalkan',
+                                style: TextStyle(fontSize: 11.5),
+                              ),
                             ),
                           IconButton(
                             onPressed: () => setState(
-                                () => api.removeBooking(bk.bookingCode)),
-                            icon: const Icon(Icons.delete_outline,
-                                color: Color(0xFFFCA5A5), size: 20),
+                              () => api.removeBooking(bk.bookingCode),
+                            ),
+                            icon: const Icon(
+                              Icons.delete_outline,
+                              color: Color(0xFFE5988B),
+                              size: 20,
+                            ),
                             tooltip: 'Hapus Booking',
                           ),
                         ],
@@ -622,7 +713,7 @@ class _AdminPageState extends State<AdminPage> {
         Text(
           value,
           style: const TextStyle(
-            color: Colors.white,
+            color: _espressoWhite,
             fontSize: 20,
             fontWeight: FontWeight.w900,
           ),
@@ -630,7 +721,7 @@ class _AdminPageState extends State<AdminPage> {
         const SizedBox(height: 2),
         Text(
           label,
-          style: const TextStyle(color: Colors.white60, fontSize: 11.5),
+          style: const TextStyle(color: _espressoMuted, fontSize: 11.5),
         ),
       ],
     );
@@ -639,17 +730,21 @@ class _AdminPageState extends State<AdminPage> {
   Widget _inputField(TextEditingController ctrl, String hint) {
     return TextField(
       controller: ctrl,
-      style: const TextStyle(color: Colors.white, fontSize: 13),
+      style: const TextStyle(color: _espressoWhite, fontSize: 13),
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle: const TextStyle(color: Colors.white38, fontSize: 12),
+        hintStyle: const TextStyle(color: _espressoMuted, fontSize: 12),
         filled: true,
-        fillColor: const Color(0xFF140A29),
+        fillColor: _espressoInput,
         contentPadding:
             const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        border: OutlineInputBorder(
+        enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: Colors.white12),
+          borderSide: const BorderSide(color: _espressoBorder),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: const BorderSide(color: _caramelAccent, width: 1.4),
         ),
       ),
     );
@@ -658,13 +753,17 @@ class _AdminPageState extends State<AdminPage> {
   InputDecoration _dropdownDecoration(String label) {
     return InputDecoration(
       labelText: label,
-      labelStyle: const TextStyle(color: Colors.white60, fontSize: 11.5),
+      labelStyle: const TextStyle(color: _espressoMuted, fontSize: 11.5),
       filled: true,
-      fillColor: const Color(0xFF140A29),
+      fillColor: _espressoInput,
       contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-      border: OutlineInputBorder(
+      enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(10),
-        borderSide: const BorderSide(color: Colors.white12),
+        borderSide: const BorderSide(color: _espressoBorder),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(10),
+        borderSide: const BorderSide(color: _caramelAccent, width: 1.4),
       ),
     );
   }

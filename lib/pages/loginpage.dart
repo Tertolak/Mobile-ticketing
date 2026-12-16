@@ -3,6 +3,17 @@ import '../services/api_service.dart';
 import 'adminpage.dart';
 import 'homepage.dart';
 
+const _brownBg = Color(0xFF170F0B);
+const _brownCard = Color(0xFF251811);
+const _brownField = Color(0xFF1C120D);
+const _brownBorder = Color(0xFF4B3427);
+const _caramelMain = Color(0xFFC68B59);
+const _sandLight = Color(0xFFEBD2B7);
+const _pureWhite = Color(0xFFFFFFFF);
+const _warmWhite = Color(0xFFFFFAF5);
+const _creamSoft = Color(0xFFE6D7C9);
+const _mochaMuted = Color(0xFFB39C88);
+
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
 
@@ -94,7 +105,15 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   void _showMsg(String text) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        backgroundColor: _brownCard,
+        content: Text(
+          text,
+          style: const TextStyle(color: _pureWhite),
+        ),
+      ),
+    );
   }
 
   @override
@@ -102,7 +121,7 @@ class _LoginPageState extends State<LoginPage> {
     final isAdmin = _selectedRole == 'Admin';
 
     return Scaffold(
-      backgroundColor: const Color(0xFF120726),
+      backgroundColor: _brownBg,
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
@@ -111,11 +130,9 @@ class _LoginPageState extends State<LoginPage> {
             child: Container(
               padding: const EdgeInsets.all(24),
               decoration: BoxDecoration(
-                color: const Color(0xFF210E42),
+                color: _brownCard,
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                  color: const Color(0xFFA855F7).withValues(alpha: 0.35),
-                ),
+                border: Border.all(color: _brownBorder),
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -123,13 +140,16 @@ class _LoginPageState extends State<LoginPage> {
                 children: [
                   const Row(
                     children: [
-                      Icon(Icons.confirmation_number,
-                          color: Color(0xFFE879F9), size: 26),
+                      Icon(
+                        Icons.confirmation_number,
+                        color: _sandLight,
+                        size: 26,
+                      ),
                       SizedBox(width: 10),
                       Text(
                         'PASSLY',
                         style: TextStyle(
-                          color: Colors.white,
+                          color: _pureWhite,
                           fontSize: 22,
                           fontWeight: FontWeight.w900,
                         ),
@@ -139,14 +159,14 @@ class _LoginPageState extends State<LoginPage> {
                   const SizedBox(height: 4),
                   const Text(
                     'Entertainment & Sport Ticketing Platform',
-                    style: TextStyle(color: Colors.white70, fontSize: 12),
+                    style: TextStyle(color: _creamSoft, fontSize: 12),
                   ),
                   const SizedBox(height: 18),
                   if (!_isRegisterMode) ...[
                     const Text(
                       'Masuk Sebagai',
                       style: TextStyle(
-                        color: Colors.white,
+                        color: _pureWhite,
                         fontWeight: FontWeight.bold,
                         fontSize: 12.5,
                       ),
@@ -173,12 +193,14 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                     const SizedBox(height: 16),
                   ],
-                  const Text('Username',
-                      style: TextStyle(color: Colors.white70, fontSize: 12)),
+                  const Text(
+                    'Username',
+                    style: TextStyle(color: _creamSoft, fontSize: 12),
+                  ),
                   const SizedBox(height: 6),
                   TextField(
                     controller: _usernameController,
-                    style: const TextStyle(color: Colors.white, fontSize: 14),
+                    style: const TextStyle(color: _warmWhite, fontSize: 14),
                     decoration: _fieldDecoration(
                       hint: 'Masukkan username',
                       icon: Icons.person_outline,
@@ -186,13 +208,15 @@ class _LoginPageState extends State<LoginPage> {
                   ),
                   const SizedBox(height: 12),
                   if (_isRegisterMode) ...[
-                    const Text('Email',
-                        style: TextStyle(color: Colors.white70, fontSize: 12)),
+                    const Text(
+                      'Email',
+                      style: TextStyle(color: _creamSoft, fontSize: 12),
+                    ),
                     const SizedBox(height: 6),
                     TextField(
                       controller: _emailRegisterController,
                       keyboardType: TextInputType.emailAddress,
-                      style: const TextStyle(color: Colors.white, fontSize: 14),
+                      style: const TextStyle(color: _warmWhite, fontSize: 14),
                       decoration: _fieldDecoration(
                         hint: 'nama@email.com',
                         icon: Icons.mail_outline,
@@ -200,13 +224,15 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                     const SizedBox(height: 12),
                   ],
-                  const Text('Password',
-                      style: TextStyle(color: Colors.white70, fontSize: 12)),
+                  const Text(
+                    'Password',
+                    style: TextStyle(color: _creamSoft, fontSize: 12),
+                  ),
                   const SizedBox(height: 6),
                   TextField(
                     controller: _passwordController,
                     obscureText: _obscurePassword,
-                    style: const TextStyle(color: Colors.white, fontSize: 14),
+                    style: const TextStyle(color: _warmWhite, fontSize: 14),
                     decoration: _fieldDecoration(
                       hint: 'Masukkan password',
                       icon: Icons.lock_outline,
@@ -218,7 +244,7 @@ class _LoginPageState extends State<LoginPage> {
                           _obscurePassword
                               ? Icons.visibility_off
                               : Icons.visibility,
-                          color: Colors.white54,
+                          color: _creamSoft,
                           size: 20,
                         ),
                       ),
@@ -228,8 +254,10 @@ class _LoginPageState extends State<LoginPage> {
                   ElevatedButton(
                     onPressed: _isSubmitting ? null : _submitAuth,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFFD946EF),
-                      foregroundColor: Colors.white,
+                      backgroundColor: _caramelMain,
+                      foregroundColor: _pureWhite,
+                      disabledBackgroundColor: _brownField,
+                      disabledForegroundColor: _mochaMuted,
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
@@ -241,7 +269,7 @@ class _LoginPageState extends State<LoginPage> {
                             width: 20,
                             child: CircularProgressIndicator(
                               strokeWidth: 2.2,
-                              color: Colors.white,
+                              color: _pureWhite,
                             ),
                           )
                         : Text(
@@ -265,7 +293,7 @@ class _LoginPageState extends State<LoginPage> {
                           ? 'Sudah punya akun? Masuk di sini'
                           : 'Belum punya akun user? Daftar pakai Email',
                       style: const TextStyle(
-                        color: Color(0xFFE879F9),
+                        color: _pureWhite,
                         fontSize: 12.5,
                         fontWeight: FontWeight.w600,
                       ),
@@ -290,23 +318,23 @@ class _LoginPageState extends State<LoginPage> {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 10),
         decoration: BoxDecoration(
-          color: selected ? const Color(0xFFD946EF) : const Color(0xFF15092B),
+          color: selected ? _caramelMain : _brownField,
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
-            color: selected ? const Color(0xFFF0ABFC) : Colors.white24,
+            color: selected ? _pureWhite : _brownBorder,
           ),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             if (selected) ...[
-              const Icon(Icons.check, color: Colors.white, size: 16),
+              const Icon(Icons.check, color: _pureWhite, size: 16),
               const SizedBox(width: 6),
             ],
             Text(
               label,
               style: const TextStyle(
-                color: Colors.white,
+                color: _pureWhite,
                 fontWeight: FontWeight.bold,
                 fontSize: 13,
               ),
@@ -323,22 +351,22 @@ class _LoginPageState extends State<LoginPage> {
   }) {
     return InputDecoration(
       hintText: hint,
-      hintStyle: const TextStyle(color: Colors.white38),
-      prefixIcon: Icon(icon, color: const Color(0xFFE879F9), size: 20),
+      hintStyle: const TextStyle(color: _mochaMuted),
+      prefixIcon: Icon(icon, color: _sandLight, size: 20),
       filled: true,
-      fillColor: const Color(0xFF15092B),
+      fillColor: _brownField,
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Colors.white12),
+        borderSide: const BorderSide(color: _brownBorder),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Colors.white12),
+        borderSide: const BorderSide(color: _brownBorder),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFFD946EF)),
+        borderSide: const BorderSide(color: _pureWhite, width: 1.4),
       ),
     );
   }

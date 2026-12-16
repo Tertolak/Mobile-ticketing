@@ -7,6 +7,17 @@ import 'event_details_page.dart';
 import 'loginpage.dart';
 import 'profile_page.dart';
 
+const _homeBg = Color(0xFF1A110C);
+const _homeBar = Color(0xFF241710);
+const _homeCard = Color(0xFF2B1C14);
+const _homeChip = Color(0xFF362319);
+const _homeBorder = Color(0xFF52392B);
+const _homeBrownAccent = Color(0xFF9C6644);
+const _homeBrownActive = Color(0xFF7F5539);
+const _homeWhite = Color(0xFFFFFFFF);
+const _homeCream = Color(0xFFF5ECE3);
+const _homeMuted = Color(0xFFCBB8A6);
+
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
 
@@ -89,15 +100,15 @@ class _HomePageState extends State<HomePage> {
   Color _subBadgeColor(PasslySubCategory sub) {
     switch (sub) {
       case PasslySubCategory.formula1:
-        return const Color(0xFFDC2626);
+        return const Color(0xFF8C4A27);
       case PasslySubCategory.fifaWorldCup:
-        return const Color(0xFF2563EB);
+        return const Color(0xFF6F4E37);
       case PasslySubCategory.wimbledonTennis:
-        return const Color(0xFF15803D);
+        return const Color(0xFF7F5539);
       case PasslySubCategory.concert2026:
-        return const Color(0xFF9333EA);
+        return const Color(0xFF9C6644);
       case PasslySubCategory.cinema:
-        return const Color(0xFFDB2777);
+        return const Color(0xFF73462C);
     }
   }
 
@@ -200,8 +211,8 @@ class _HomePageState extends State<HomePage> {
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            _subBadgeColor(ev.subCategory).withValues(alpha: 0.65),
-            const Color(0xFF2E1759),
+            _subBadgeColor(ev.subCategory),
+            _homeCard,
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -215,7 +226,7 @@ class _HomePageState extends State<HomePage> {
         maxLines: 3,
         overflow: TextOverflow.ellipsis,
         style: const TextStyle(
-          color: Colors.white,
+          color: _homeWhite,
           fontWeight: FontWeight.w800,
           fontSize: 13,
         ),
@@ -241,10 +252,10 @@ class _HomePageState extends State<HomePage> {
         : 'user';
 
     return Scaffold(
-      backgroundColor: const Color(0xFF120826),
+      backgroundColor: _homeBg,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF1D0D3B),
-        foregroundColor: Colors.white,
+        backgroundColor: _homeBar,
+        foregroundColor: _homeWhite,
         automaticallyImplyLeading: false,
         elevation: 0,
         title: Column(
@@ -256,7 +267,7 @@ class _HomePageState extends State<HomePage> {
             ),
             Text(
               'Hai, $usernameLabel',
-              style: const TextStyle(color: Colors.white70, fontSize: 11),
+              style: const TextStyle(color: _homeCream, fontSize: 11),
             ),
           ],
         ),
@@ -312,28 +323,25 @@ class _HomePageState extends State<HomePage> {
               TextField(
                 controller: _searchController,
                 onChanged: (_) => setState(() {}),
-                style: const TextStyle(color: Colors.white, fontSize: 13.5),
+                style: const TextStyle(color: _homeWhite, fontSize: 13.5),
                 decoration: InputDecoration(
                   hintText: 'Cari',
-                  hintStyle:
-                      const TextStyle(color: Colors.white54, fontSize: 13),
-                  prefixIcon: const Icon(Icons.search, color: Colors.white70),
+                  hintStyle: const TextStyle(color: _homeMuted, fontSize: 13),
+                  prefixIcon: const Icon(Icons.search, color: _homeCream),
                   filled: true,
-                  fillColor: const Color(0xFF241247),
+                  fillColor: _homeCard,
                   contentPadding: const EdgeInsets.symmetric(vertical: 12),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide:
-                        BorderSide(color: Colors.white.withValues(alpha: 0.16)),
+                    borderSide: const BorderSide(color: _homeBorder),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide:
-                        BorderSide(color: Colors.white.withValues(alpha: 0.16)),
+                    borderSide: const BorderSide(color: _homeBorder),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: Color(0xFFA855F7)),
+                    borderSide: const BorderSide(color: _homeWhite),
                   ),
                 ),
               ),
@@ -350,17 +358,15 @@ class _HomePageState extends State<HomePage> {
                       _selectedMainFilter = f;
                       _selectedSubFilter = 'Semua';
                     }),
-                    selectedColor: const Color(0xFF7E22CE),
-                    backgroundColor: const Color(0xFF241247),
+                    selectedColor: _homeBrownAccent,
+                    backgroundColor: _homeChip,
                     shape: StadiumBorder(
                       side: BorderSide(
-                        color: active
-                            ? const Color(0xFFC084FC)
-                            : Colors.white.withValues(alpha: 0.25),
+                        color: active ? _homeWhite : _homeBorder,
                       ),
                     ),
                     labelStyle: const TextStyle(
-                      color: Colors.white,
+                      color: _homeWhite,
                       fontWeight: FontWeight.w600,
                       fontSize: 12,
                     ),
@@ -383,18 +389,16 @@ class _HomePageState extends State<HomePage> {
                         selected: active,
                         onSelected: (_) =>
                             setState(() => _selectedSubFilter = sub),
-                        selectedColor: const Color(0xFF6D28D9),
-                        backgroundColor: const Color(0xFF1D0E3A),
+                        selectedColor: _homeBrownActive,
+                        backgroundColor: _homeCard,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(8),
                           side: BorderSide(
-                            color: active
-                                ? const Color(0xFFD8B4FE)
-                                : Colors.white.withValues(alpha: 0.22),
+                            color: active ? _homeWhite : _homeBorder,
                           ),
                         ),
                         labelStyle: const TextStyle(
-                          color: Colors.white,
+                          color: _homeWhite,
                           fontWeight: FontWeight.w600,
                           fontSize: 11.5,
                         ),
@@ -427,11 +431,9 @@ class _HomePageState extends State<HomePage> {
                     },
                     child: Container(
                       decoration: BoxDecoration(
-                        color: const Color(0xFF211042),
+                        color: _homeCard,
                         borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.14),
-                        ),
+                        border: Border.all(color: _homeBorder),
                       ),
                       clipBehavior: Clip.antiAlias,
                       child: Column(
@@ -457,7 +459,7 @@ class _HomePageState extends State<HomePage> {
                                     child: Text(
                                       _subBadgeText(ev.subCategory),
                                       style: const TextStyle(
-                                        color: Colors.white,
+                                        color: _homeWhite,
                                         fontSize: 9.5,
                                         fontWeight: FontWeight.w900,
                                       ),
@@ -477,7 +479,7 @@ class _HomePageState extends State<HomePage> {
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
-                                    color: Colors.white,
+                                    color: _homeWhite,
                                     fontWeight: FontWeight.bold,
                                     fontSize: 12.5,
                                   ),
@@ -488,7 +490,7 @@ class _HomePageState extends State<HomePage> {
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
-                                    color: Colors.white60,
+                                    color: _homeMuted,
                                     fontSize: 10.5,
                                   ),
                                 ),
@@ -496,7 +498,7 @@ class _HomePageState extends State<HomePage> {
                                 Text(
                                   _formatShortIdr(ev.basePriceIdr),
                                   style: const TextStyle(
-                                    color: Color(0xFFC084FC),
+                                    color: _homeCream,
                                     fontWeight: FontWeight.w700,
                                     fontSize: 11,
                                   ),

@@ -4,6 +4,16 @@ import '../models/passly_models.dart';
 import '../services/api_service.dart';
 import 'confirmpage.dart';
 
+const _payDarkBrown = Color(0xFF160E0A);
+const _payBarBrown = Color(0xFF241710);
+const _payCardBrown = Color(0xFF2E1E15);
+const _paySelectedBrown = Color(0xFF3D281C);
+const _payBorderBrown = Color(0xFF52392B);
+const _payBrownBtn = Color(0xFF9C6644);
+const _payWhite = Color(0xFFFFFFFF);
+const _payWhiteSoft = Color(0xFFF5ECE3);
+const _payWhiteMuted = Color(0xFFCBB8A6);
+
 class PaymentPage extends StatefulWidget {
   const PaymentPage({super.key});
 
@@ -80,10 +90,10 @@ class _PaymentPageState extends State<PaymentPage> {
     final vaCode = _vaNumberFor(_selectedBank, totalPrice);
 
     return Scaffold(
-      backgroundColor: const Color(0xFF120826),
+      backgroundColor: _payDarkBrown,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF1D0D3B),
-        foregroundColor: Colors.white,
+        backgroundColor: _payBarBrown,
+        foregroundColor: _payWhite,
         title: const Text(
           'Pembayaran',
           style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
@@ -93,7 +103,7 @@ class _PaymentPageState extends State<PaymentPage> {
           ? const Center(
               child: Text(
                 'Tidak ada tagihan untuk dibayar.',
-                style: TextStyle(color: Colors.white70),
+                style: TextStyle(color: _payWhiteSoft),
               ),
             )
           : ListView(
@@ -102,9 +112,9 @@ class _PaymentPageState extends State<PaymentPage> {
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF211042),
+                    color: _payCardBrown,
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: Colors.white12),
+                    border: Border.all(color: _payBorderBrown),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -112,7 +122,7 @@ class _PaymentPageState extends State<PaymentPage> {
                       const Text(
                         'RINGKASAN PESANAN',
                         style: TextStyle(
-                          color: Color(0xFFC4B5FD),
+                          color: _payWhiteSoft,
                           fontSize: 11.5,
                           fontWeight: FontWeight.w800,
                         ),
@@ -131,7 +141,7 @@ class _PaymentPageState extends State<PaymentPage> {
                                     Text(
                                       '${it.eventTitle} (${it.quantity}x)',
                                       style: const TextStyle(
-                                        color: Colors.white,
+                                        color: _payWhite,
                                         fontWeight: FontWeight.bold,
                                         fontSize: 13.5,
                                       ),
@@ -139,14 +149,14 @@ class _PaymentPageState extends State<PaymentPage> {
                                     Text(
                                       it.packageName,
                                       style: const TextStyle(
-                                        color: Colors.white70,
+                                        color: _payWhiteSoft,
                                         fontSize: 12,
                                       ),
                                     ),
                                     Text(
                                       it.scheduleLabel,
                                       style: const TextStyle(
-                                        color: Colors.white54,
+                                        color: _payWhiteMuted,
                                         fontSize: 11,
                                       ),
                                     ),
@@ -157,7 +167,7 @@ class _PaymentPageState extends State<PaymentPage> {
                               Text(
                                 _formatIdr(it.subtotalIdr),
                                 style: const TextStyle(
-                                  color: Color(0xFF6EE7B7),
+                                  color: _payWhite,
                                   fontWeight: FontWeight.bold,
                                   fontSize: 13,
                                 ),
@@ -166,21 +176,21 @@ class _PaymentPageState extends State<PaymentPage> {
                           ),
                         ),
                       ),
-                      const Divider(color: Colors.white12),
+                      const Divider(color: _payBorderBrown),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
                             'Total ($totalQty tiket)',
                             style: const TextStyle(
-                              color: Colors.white70,
+                              color: _payWhiteSoft,
                               fontSize: 13,
                             ),
                           ),
                           Text(
                             _formatIdr(totalPrice),
                             style: const TextStyle(
-                              color: Colors.white,
+                              color: _payWhite,
                               fontWeight: FontWeight.w900,
                               fontSize: 17,
                             ),
@@ -194,7 +204,7 @@ class _PaymentPageState extends State<PaymentPage> {
                 const Text(
                   'PILIH METODE PEMBAYARAN',
                   style: TextStyle(
-                    color: Colors.white70,
+                    color: _payWhiteSoft,
                     fontSize: 12,
                     fontWeight: FontWeight.w800,
                   ),
@@ -228,9 +238,9 @@ class _PaymentPageState extends State<PaymentPage> {
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF211042),
+                    color: _payCardBrown,
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: Colors.white12),
+                    border: Border.all(color: _payBorderBrown),
                   ),
                   child: _method == _PayMethod.qr
                       ? Column(
@@ -239,21 +249,21 @@ class _PaymentPageState extends State<PaymentPage> {
                               width: 156,
                               height: 156,
                               decoration: BoxDecoration(
-                                color: Colors.white,
+                                color: _payWhite,
                                 borderRadius: BorderRadius.circular(14),
                               ),
                               alignment: Alignment.center,
                               child: const Icon(
                                 Icons.qr_code_2,
                                 size: 128,
-                                color: Color(0xFF120826),
+                                color: _payDarkBrown,
                               ),
                             ),
                             const SizedBox(height: 10),
                             const Text(
                               'PASSLY QRIS PAYMENT',
                               style: TextStyle(
-                                color: Colors.white,
+                                color: _payWhite,
                                 fontWeight: FontWeight.w800,
                                 fontSize: 13,
                               ),
@@ -262,7 +272,7 @@ class _PaymentPageState extends State<PaymentPage> {
                             Text(
                               'Nominal: ${_formatIdr(totalPrice)}',
                               style: const TextStyle(
-                                color: Color(0xFF6EE7B7),
+                                color: _payWhiteSoft,
                                 fontWeight: FontWeight.bold,
                                 fontSize: 13,
                               ),
@@ -282,10 +292,15 @@ class _PaymentPageState extends State<PaymentPage> {
                                   selected: active,
                                   onSelected: (_) =>
                                       setState(() => _selectedBank = b),
-                                  selectedColor: const Color(0xFF7C3AED),
-                                  backgroundColor: const Color(0xFF120826),
+                                  selectedColor: _payBrownBtn,
+                                  backgroundColor: _payDarkBrown,
+                                  side: BorderSide(
+                                    color: active
+                                        ? _payWhite
+                                        : _payBorderBrown,
+                                  ),
                                   labelStyle: const TextStyle(
-                                    color: Colors.white,
+                                    color: _payWhite,
                                     fontWeight: FontWeight.bold,
                                     fontSize: 12,
                                   ),
@@ -296,7 +311,7 @@ class _PaymentPageState extends State<PaymentPage> {
                             Text(
                               _selectedBank,
                               style: const TextStyle(
-                                color: Colors.white70,
+                                color: _payWhiteSoft,
                                 fontSize: 12,
                               ),
                             ),
@@ -307,7 +322,7 @@ class _PaymentPageState extends State<PaymentPage> {
                                   child: Text(
                                     vaCode,
                                     style: const TextStyle(
-                                      color: Colors.white,
+                                      color: _payWhite,
                                       fontSize: 18,
                                       fontWeight: FontWeight.w900,
                                       letterSpacing: 1.2,
@@ -321,15 +336,17 @@ class _PaymentPageState extends State<PaymentPage> {
                                     );
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       const SnackBar(
+                                        backgroundColor: _paySelectedBrown,
                                         content: Text(
                                           'Nomor Virtual Account disalin.',
+                                          style: TextStyle(color: _payWhite),
                                         ),
                                       ),
                                     );
                                   },
                                   icon: const Icon(
                                     Icons.copy,
-                                    color: Color(0xFFC4B5FD),
+                                    color: _payWhiteSoft,
                                   ),
                                 ),
                               ],
@@ -344,8 +361,8 @@ class _PaymentPageState extends State<PaymentPage> {
           : Container(
               padding: const EdgeInsets.all(16),
               decoration: const BoxDecoration(
-                color: Color(0xFF1D0D3B),
-                border: Border(top: BorderSide(color: Colors.white12)),
+                color: _payBarBrown,
+                border: Border(top: BorderSide(color: _payBorderBrown)),
               ),
               child: SafeArea(
                 child: SizedBox(
@@ -355,8 +372,10 @@ class _PaymentPageState extends State<PaymentPage> {
                         ? null
                         : () => _confirmPayment(items, totalPrice),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF0D9488),
-                      foregroundColor: Colors.white,
+                      backgroundColor: _payBrownBtn,
+                      foregroundColor: _payWhite,
+                      disabledBackgroundColor: _paySelectedBrown,
+                      disabledForegroundColor: _payWhiteMuted,
                       padding: const EdgeInsets.symmetric(vertical: 14),
                     ),
                     child: Text(
@@ -387,22 +406,22 @@ class _PaymentPageState extends State<PaymentPage> {
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: selected ? const Color(0xFF2E165E) : const Color(0xFF211042),
+          color: selected ? _paySelectedBrown : _payCardBrown,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: selected ? const Color(0xFFA855F7) : Colors.white12,
+            color: selected ? _payWhite : _payBorderBrown,
             width: selected ? 1.8 : 1,
           ),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(icon, color: const Color(0xFFC4B5FD), size: 22),
+            Icon(icon, color: _payWhiteSoft, size: 22),
             const SizedBox(height: 8),
             Text(
               title,
               style: const TextStyle(
-                color: Colors.white,
+                color: _payWhite,
                 fontWeight: FontWeight.bold,
                 fontSize: 13,
               ),
@@ -410,7 +429,7 @@ class _PaymentPageState extends State<PaymentPage> {
             const SizedBox(height: 2),
             Text(
               subtitle,
-              style: const TextStyle(color: Colors.white54, fontSize: 11),
+              style: const TextStyle(color: _payWhiteMuted, fontSize: 11),
             ),
           ],
         ),

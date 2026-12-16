@@ -4,6 +4,15 @@ import '../services/ticket/qr_ticket.dart';
 import 'homepage.dart';
 import 'loginpage.dart';
 
+const _profileDarkBrown = Color(0xFF160E0A);
+const _profileBarBrown = Color(0xFF241710);
+const _profileCardBrown = Color(0xFF2E1E15);
+const _profileBorderBrown = Color(0xFF52392B);
+const _profileBrownBtn = Color(0xFF9C6644);
+const _profileWhite = Color(0xFFFFFFFF);
+const _profileWhiteSoft = Color(0xFFF5ECE3);
+const _profileWhiteMuted = Color(0xFFCBB8A6);
+
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
 
@@ -37,10 +46,10 @@ class _ProfilePageState extends State<ProfilePage> {
     final isVerified = user?.isEmailVerified ?? tickets.isNotEmpty;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF120826),
+      backgroundColor: _profileDarkBrown,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF1D0D3B),
-        foregroundColor: Colors.white,
+        backgroundColor: _profileBarBrown,
+        foregroundColor: _profileWhite,
         title: const Text(
           'Passly • Profile & QR Tickets',
           style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
@@ -59,19 +68,19 @@ class _ProfilePageState extends State<ProfilePage> {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: const Color(0xFF211042),
+              color: _profileCardBrown,
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: Colors.white12),
+              border: Border.all(color: _profileBorderBrown),
             ),
             child: Row(
               children: [
                 CircleAvatar(
                   radius: 26,
-                  backgroundColor: const Color(0xFF7C3AED),
+                  backgroundColor: _profileBrownBtn,
                   child: Text(
                     displayName.substring(0, 1).toUpperCase(),
                     style: const TextStyle(
-                      color: Colors.white,
+                      color: _profileWhite,
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
                     ),
@@ -85,7 +94,7 @@ class _ProfilePageState extends State<ProfilePage> {
                       Text(
                         displayName,
                         style: const TextStyle(
-                          color: Colors.white,
+                          color: _profileWhite,
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
                         ),
@@ -94,7 +103,7 @@ class _ProfilePageState extends State<ProfilePage> {
                       Text(
                         displayEmail,
                         style: const TextStyle(
-                          color: Colors.white70,
+                          color: _profileWhiteSoft,
                           fontSize: 12.5,
                         ),
                       ),
@@ -107,8 +116,8 @@ class _ProfilePageState extends State<ProfilePage> {
                                 : Icons.mail_outline,
                             size: 14,
                             color: isVerified
-                                ? const Color(0xFF34D399)
-                                : Colors.white54,
+                                ? _profileWhite
+                                : _profileWhiteMuted,
                           ),
                           const SizedBox(width: 5),
                           Text(
@@ -117,8 +126,8 @@ class _ProfilePageState extends State<ProfilePage> {
                                 : 'Belum Verifikasi Email',
                             style: TextStyle(
                               color: isVerified
-                                  ? const Color(0xFF6EE7B7)
-                                  : Colors.white54,
+                                  ? _profileWhite
+                                  : _profileWhiteMuted,
                               fontSize: 11.5,
                               fontWeight: FontWeight.w600,
                             ),
@@ -138,14 +147,17 @@ class _ProfilePageState extends State<ProfilePage> {
               const Text(
                 'TIKET & QR CODE SAYA',
                 style: TextStyle(
-                  color: Colors.white70,
+                  color: _profileWhiteSoft,
                   fontSize: 12,
                   fontWeight: FontWeight.w800,
                 ),
               ),
               Text(
                 '${tickets.length} tiket',
-                style: const TextStyle(color: Colors.white54, fontSize: 12),
+                style: const TextStyle(
+                  color: _profileWhiteMuted,
+                  fontSize: 12,
+                ),
               ),
             ],
           ),
@@ -154,22 +166,22 @@ class _ProfilePageState extends State<ProfilePage> {
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: const Color(0xFF211042),
+                color: _profileCardBrown,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: Colors.white10),
+                border: Border.all(color: _profileBorderBrown),
               ),
               child: Column(
                 children: [
                   const Icon(
                     Icons.qr_code_scanner,
-                    color: Colors.white38,
+                    color: _profileWhiteMuted,
                     size: 40,
                   ),
                   const SizedBox(height: 10),
                   const Text(
                     'Belum ada tiket QR yang diterbitkan.',
                     style: TextStyle(
-                      color: Colors.white70,
+                      color: _profileWhiteSoft,
                       fontWeight: FontWeight.w600,
                       fontSize: 14,
                     ),
@@ -183,8 +195,8 @@ class _ProfilePageState extends State<ProfilePage> {
                       );
                     },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF7C3AED),
-                      foregroundColor: Colors.white,
+                      backgroundColor: _profileBrownBtn,
+                      foregroundColor: _profileWhite,
                     ),
                     child: const Text('Cari Event Tiket'),
                   ),
@@ -206,8 +218,8 @@ class _ProfilePageState extends State<ProfilePage> {
             icon: const Icon(Icons.logout),
             label: const Text('Keluar / Ganti Akun'),
             style: OutlinedButton.styleFrom(
-              foregroundColor: Colors.white70,
-              side: const BorderSide(color: Colors.white24),
+              foregroundColor: _profileWhite,
+              side: const BorderSide(color: _profileBorderBrown),
               padding: const EdgeInsets.symmetric(vertical: 12),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),

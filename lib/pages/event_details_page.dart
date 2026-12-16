@@ -6,6 +6,16 @@ import '../services/ticket/f1_ticketpage.dart';
 import '../services/ticket/wimbldon_ticket.dart';
 import 'cartpage.dart';
 
+const _detailDarkBrown = Color(0xFF160E0A);
+const _detailBarBrown = Color(0xFF241710);
+const _detailCardBrown = Color(0xFF2E1E15);
+const _detailFieldBrown = Color(0xFF1E130D);
+const _detailBorderBrown = Color(0xFF52392B);
+const _detailBrownAccent = Color(0xFF9C6644);
+const _detailWhite = Color(0xFFFFFFFF);
+const _detailWhiteSoft = Color(0xFFF5ECE3);
+const _detailWhiteMuted = Color(0xFFCBB8A6);
+
 class EventDetailsPage extends StatelessWidget {
   final PasslyEvent event;
   const EventDetailsPage({super.key, required this.event});
@@ -186,17 +196,20 @@ class _GenericTicketPageState extends State<_GenericTicketPage> {
     final cartCount = PasslyApiService.instance.totalCartCount;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF120826),
+      backgroundColor: _detailDarkBrown,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF1D0D3B),
-        foregroundColor: Colors.white,
-        title: Text(ev.subCategory.label,
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
+        backgroundColor: _detailBarBrown,
+        foregroundColor: _detailWhite,
+        title: Text(
+          ev.subCategory.label,
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
+        ),
         actions: [
           IconButton(
-            onPressed: () => Navigator.push(context,
-                    MaterialPageRoute(builder: (_) => const CartPage()))
-                .then((_) => setState(() {})),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const CartPage()),
+            ).then((_) => setState(() {})),
             icon: Badge(
               isLabelVisible: cartCount > 0,
               label: Text('$cartCount'),
@@ -211,9 +224,9 @@ class _GenericTicketPageState extends State<_GenericTicketPage> {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: const Color(0xFF211042),
+              color: _detailCardBrown,
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: Colors.white12),
+              border: Border.all(color: _detailBorderBrown),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -221,31 +234,48 @@ class _GenericTicketPageState extends State<_GenericTicketPage> {
                 Text(
                   '${ev.mainCategory.label.toUpperCase()} • ${ev.subCategory.label.toUpperCase()}',
                   style: const TextStyle(
-                      color: Color(0xFFC084FC),
-                      fontSize: 11,
-                      fontWeight: FontWeight.w800),
+                    color: _detailWhiteSoft,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
                 const SizedBox(height: 6),
-                Text(ev.title,
-                    style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 19,
-                        fontWeight: FontWeight.bold)),
+                Text(
+                  ev.title,
+                  style: const TextStyle(
+                    color: _detailWhite,
+                    fontSize: 19,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
                 const SizedBox(height: 4),
-                Text(ev.subtitle,
-                    style: const TextStyle(color: Colors.white70, fontSize: 12.5)),
+                Text(
+                  ev.subtitle,
+                  style: const TextStyle(
+                    color: _detailWhiteSoft,
+                    fontSize: 12.5,
+                  ),
+                ),
                 const SizedBox(height: 8),
-                Text('${ev.dateLabel} • ${ev.venue} (${ev.location})',
-                    style: const TextStyle(color: Colors.white54, fontSize: 12)),
+                Text(
+                  '${ev.dateLabel} • ${ev.venue} (${ev.location})',
+                  style: const TextStyle(
+                    color: _detailWhiteMuted,
+                    fontSize: 12,
+                  ),
+                ),
               ],
             ),
           ),
           const SizedBox(height: 16),
-          const Text('PILIH TIPE TIKET & FASILITAS',
-              style: TextStyle(
-                  color: Colors.white70,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w800)),
+          const Text(
+            'PILIH TIPE TIKET & FASILITAS',
+            style: TextStyle(
+              color: _detailWhiteSoft,
+              fontSize: 12,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
           const SizedBox(height: 10),
           ..._choices.map((item) {
             final qty = _qtyOf(item.id);
@@ -253,52 +283,78 @@ class _GenericTicketPageState extends State<_GenericTicketPage> {
               margin: const EdgeInsets.only(bottom: 12),
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: const Color(0xFF211042),
+                color: _detailCardBrown,
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
-                    color: qty > 0 ? const Color(0xFF7C3AED) : Colors.white12),
+                  color: qty > 0 ? _detailWhite : _detailBorderBrown,
+                ),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(item.name,
-                      style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 15,
-                          fontWeight: FontWeight.bold)),
+                  Text(
+                    item.name,
+                    style: const TextStyle(
+                      color: _detailWhite,
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                   const SizedBox(height: 2),
-                  Text(item.subtitle,
-                      style: const TextStyle(color: Colors.white60, fontSize: 12)),
+                  Text(
+                    item.subtitle,
+                    style: const TextStyle(
+                      color: _detailWhiteMuted,
+                      fontSize: 12,
+                    ),
+                  ),
                   const SizedBox(height: 6),
-                  Text(_formatIdr(item.priceIdr),
-                      style: const TextStyle(
-                          color: Color(0xFF6EE7B7),
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.bold)),
+                  Text(
+                    _formatIdr(item.priceIdr),
+                    style: const TextStyle(
+                      color: _detailWhite,
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                   const SizedBox(height: 8),
-                  ...item.facilities.map((f) => Padding(
-                        padding: const EdgeInsets.only(bottom: 3),
-                        child: Text('• $f',
-                            style: const TextStyle(
-                                color: Colors.white70, fontSize: 11.5)),
-                      )),
+                  ...item.facilities.map(
+                    (f) => Padding(
+                      padding: const EdgeInsets.only(bottom: 3),
+                      child: Text(
+                        '• $f',
+                        style: const TextStyle(
+                          color: _detailWhiteSoft,
+                          fontSize: 11.5,
+                        ),
+                      ),
+                    ),
+                  ),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
                       IconButton(
-                        onPressed: qty > 0 ? () => _changeQty(item.id, -1) : null,
-                        icon: const Icon(Icons.remove_circle_outline,
-                            color: Colors.white70),
+                        onPressed:
+                            qty > 0 ? () => _changeQty(item.id, -1) : null,
+                        icon: const Icon(
+                          Icons.remove_circle_outline,
+                          color: _detailWhiteSoft,
+                        ),
                       ),
-                      Text('$qty',
-                          style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 15)),
+                      Text(
+                        '$qty',
+                        style: const TextStyle(
+                          color: _detailWhite,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 15,
+                        ),
+                      ),
                       IconButton(
                         onPressed: () => _changeQty(item.id, 1),
-                        icon: const Icon(Icons.add_circle_outline,
-                            color: Colors.white),
+                        icon: const Icon(
+                          Icons.add_circle_outline,
+                          color: _detailWhite,
+                        ),
                       ),
                     ],
                   ),
@@ -311,8 +367,8 @@ class _GenericTicketPageState extends State<_GenericTicketPage> {
       bottomNavigationBar: Container(
         padding: const EdgeInsets.all(16),
         decoration: const BoxDecoration(
-          color: Color(0xFF1D0D3B),
-          border: Border(top: BorderSide(color: Colors.white12)),
+          color: _detailBarBrown,
+          border: Border(top: BorderSide(color: _detailBorderBrown)),
         ),
         child: SafeArea(
           child: Row(
@@ -322,25 +378,39 @@ class _GenericTicketPageState extends State<_GenericTicketPage> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('$_totalQty tiket dipilih',
-                      style: const TextStyle(color: Colors.white60, fontSize: 12)),
-                  Text(_formatIdr(_totalPrice),
-                      style: const TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 17)),
+                  Text(
+                    '$_totalQty tiket dipilih',
+                    style: const TextStyle(
+                      color: _detailWhiteMuted,
+                      fontSize: 12,
+                    ),
+                  ),
+                  Text(
+                    _formatIdr(_totalPrice),
+                    style: const TextStyle(
+                      color: _detailWhite,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 17,
+                    ),
+                  ),
                 ],
               ),
               ElevatedButton(
                 onPressed: _totalQty == 0 ? null : _addAndOpenCart,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF7C3AED),
-                  foregroundColor: Colors.white,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                  backgroundColor: _detailBrownAccent,
+                  foregroundColor: _detailWhite,
+                  disabledBackgroundColor: _detailFieldBrown,
+                  disabledForegroundColor: _detailWhiteMuted,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 12,
+                  ),
                 ),
-                child: const Text('Masukkan ke Keranjang',
-                    style: TextStyle(fontWeight: FontWeight.bold)),
+                child: const Text(
+                  'Masukkan ke Keranjang',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
               ),
             ],
           ),

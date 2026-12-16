@@ -13,34 +13,37 @@ String _idr(int amount) {
   return 'IDR $buf';
 }
 
-const _bg = Color(0xFF140529);
-const _panel = Color(0xFF220A42);
-const _panelAlt = Color(0xFF1B0836);
-const _sheetBg = Color(0xFF1D0738);
-const _cardBg = Color(0xFF2B0E4E);
-const _violet = Color(0xFF8B5CF6);
-const _purpleWarningBg = Color(0xFF6D28D9);
-const _teal = Color(0xFF0D9488);
-const _greenPrice = Color(0xFF4ADE80);
-const _amberNote = Color(0xFFFBBF24);
-const _occupiedRed = Color(0xFFEF4444);
-const _bookedGrey = Color(0xFF6B7280);
-const _expiredSlotBg = Color(0xFF374151);
-const _availableSeat = Color(0xFF33145C);
+const _bg = Color(0xFF160E0A);
+const _appBarBg = Color(0xFF1E130D);
+const _panel = Color(0xFF2B1C14);
+const _panelAlt = Color(0xFF22150E);
+const _sheetBg = Color(0xFF241710);
+const _cardBg = Color(0xFF3A261B);
+const _borderColor = Color(0xFF52392B);
+const _brownAccent = Color(0xFF9C6644);
+const _brownActive = Color(0xFF7F5539);
+const _brownWarningBg = Color(0xFF7F5539);
+const _white = Color(0xFFFFFFFF);
+const _whiteSoft = Color(0xFFF5ECE3);
+const _whiteMuted = Color(0xFFCBB8A6);
+const _occupiedRed = Color(0xFFB91C1C);
+const _bookedGrey = Color(0xFF6E6259);
+const _expiredSlotBg = Color(0xFF3A2E27);
+const _availableSeat = Color(0xFF3D281C);
 
 class _DateSlot {
   final String topLabel;
   final String dayNum;
   final String fullDate;
   final DateTime dateValue;
-  final bool isToday;
+  final bool isBookable;
 
   const _DateSlot({
     required this.topLabel,
     required this.dayNum,
     required this.fullDate,
     required this.dateValue,
-    this.isToday = false,
+    required this.isBookable,
   });
 }
 
@@ -112,49 +115,56 @@ class _SelectedShowtime {
   });
 }
 
+/// Tanggal 13–15 dapat dipesan; tanggal 16–19 belum dibuka / tidak bisa dipesan.
 final List<_DateSlot> _dateSlots = [
   _DateSlot(
     topLabel: 'Hari ini',
     dayNum: '13',
     fullDate: 'Min, 13 Des 2026',
     dateValue: DateTime(2026, 12, 13),
-    isToday: true,
+    isBookable: true,
   ),
   _DateSlot(
     topLabel: 'Sen',
     dayNum: '14',
     fullDate: 'Sen, 14 Des 2026',
     dateValue: DateTime(2026, 12, 14),
+    isBookable: true,
   ),
   _DateSlot(
     topLabel: 'Sel',
     dayNum: '15',
     fullDate: 'Sel, 15 Des 2026',
     dateValue: DateTime(2026, 12, 15),
+    isBookable: true,
   ),
   _DateSlot(
     topLabel: 'Rab',
     dayNum: '16',
     fullDate: 'Rab, 16 Des 2026',
     dateValue: DateTime(2026, 12, 16),
+    isBookable: false,
   ),
   _DateSlot(
     topLabel: 'Kam',
     dayNum: '17',
     fullDate: 'Kam, 17 Des 2026',
     dateValue: DateTime(2026, 12, 17),
+    isBookable: false,
   ),
   _DateSlot(
     topLabel: 'Jum',
     dayNum: '18',
     fullDate: 'Jum, 18 Des 2026',
     dateValue: DateTime(2026, 12, 18),
+    isBookable: false,
   ),
   _DateSlot(
     topLabel: 'Sab',
     dayNum: '19',
     fullDate: 'Sab, 19 Des 2026',
     dateValue: DateTime(2026, 12, 19),
+    isBookable: false,
   ),
 ];
 
@@ -166,7 +176,42 @@ const List<String> _cities = [
   'Bekasi',
 ];
 
+const List<String> _studioFormats = [
+  'Reguler 2D',
+  'IMAX',
+  'The Premiere',
+  'ScreenX',
+];
+
 const List<_CinemaLocationItem> _cinemaLocations = [
+  _CinemaLocationItem(
+    id: 'setiabudi-xxi',
+    name: 'SETIABUDI ONE XXI',
+    distanceLabel: '(1.15 km)',
+    city: 'Jakarta',
+    brand: 'XXI',
+    infoText:
+        'Setiabudi One Lt. 2, Jl. H.R. Rasuna Said Kav. 62, Setiabudi, Jakarta Selatan • Tersedia Reguler 2D & The Premiere.',
+    studios: [
+      _StudioShowGroup(
+        studioName: 'Reguler 2D',
+        priceIdr: 55000,
+        times: ['13:00', '15:25', '18:00', '20:30'],
+      ),
+      _StudioShowGroup(
+        studioName: 'The Premiere',
+        priceIdr: 135000,
+        times: ['14:15', '17:15', '20:15'],
+      ),
+    ],
+    seatLayout: _CinemaSeatLayoutConfig(
+      rowsFromTop: ['J', 'H', 'G', 'F', 'E', 'D', 'C', 'B', 'A'],
+      leftCols: [14, 13, 12, 11, 10, 9, 8, 7],
+      rightCols: [6, 5, 4, 3, 2, 1],
+      occupiedSeats: {'F8', 'D5'},
+      bookedSeats: {'E7', 'E6'},
+    ),
+  ),
   _CinemaLocationItem(
     id: 'kokas-xxi',
     name: 'KOTA KASABLANKA XXI',
@@ -239,6 +284,43 @@ const List<_CinemaLocationItem> _cinemaLocations = [
     ),
   ),
   _CinemaLocationItem(
+    id: 'plaza-indonesia-xxi',
+    name: 'PLAZA INDONESIA XXI',
+    distanceLabel: '(3.45 km)',
+    city: 'Jakarta',
+    brand: 'XXI',
+    infoText:
+        'Plaza Indonesia Lt. 4, Jl. M.H. Thamrin Kav. 28–30, Jakarta Pusat • Tersedia The Premiere, Reguler 2D & IMAX.',
+    studios: [
+      _StudioShowGroup(
+        studioName: 'The Premiere',
+        priceIdr: 150000,
+        times: ['13:15', '16:15', '19:15', '22:00'],
+      ),
+      _StudioShowGroup(
+        studioName: 'Reguler 2D',
+        priceIdr: 65000,
+        times: ['12:45', '15:10', '17:40', '20:15'],
+      ),
+      _StudioShowGroup(
+        studioName: 'IMAX',
+        priceIdr: 90000,
+        times: ['14:20', '17:30', '20:40'],
+      ),
+    ],
+    seatLayout: _CinemaSeatLayoutConfig(
+      rowsFromTop: ['K', 'J', 'H', 'G', 'F', 'E', 'D', 'C', 'B', 'A'],
+      leftCols: [14, 13, 12, 11, 10, 9, 8],
+      rightCols: [7, 6, 5, 4, 3, 2, 1],
+      extraRowSeats: {
+        'B': {15},
+        'A': {15},
+      },
+      occupiedSeats: {'F9', 'D6'},
+      bookedSeats: {'H8', 'H7'},
+    ),
+  ),
+  _CinemaLocationItem(
     id: 'lotte-xxi',
     name: 'LOTTE SHOPPING AVENUE XXI',
     distanceLabel: '(3.63 km)',
@@ -282,26 +364,59 @@ const List<_CinemaLocationItem> _cinemaLocations = [
     ),
   ),
   _CinemaLocationItem(
-    id: 'agora-premiere',
-    name: 'AGORA PREMIERE',
-    distanceLabel: '(4.10 km)',
+    id: 'cinepolis-senayan-park',
+    name: 'CINÉPOLIS SENAYAN PARK',
+    distanceLabel: '(2.85 km)',
     city: 'Jakarta',
-    brand: 'The Premiere',
+    brand: 'Cinépolis',
     infoText:
-        'Agora Mall, Jakarta Pusat • Studio Premier eksklusif dengan konfigurasi kursi lebar.',
+        'Senayan Park Lt. 1, Jl. Gerbang Pemuda No. 3, Gelora, Jakarta Pusat • Dilengkapi studio ScreenX 270 derajat & Reguler 2D.',
     studios: [
       _StudioShowGroup(
-        studioName: 'The Premiere',
-        priceIdr: 135000,
-        times: ['14:55', '18:45', '21:15', '23:30'],
+        studioName: 'ScreenX',
+        priceIdr: 95000,
+        times: ['13:30', '16:20', '19:10', '21:50'],
+      ),
+      _StudioShowGroup(
+        studioName: 'Reguler 2D',
+        priceIdr: 55000,
+        times: ['12:50', '15:30', '18:20', '21:00'],
       ),
     ],
     seatLayout: _CinemaSeatLayoutConfig(
-      rowsFromTop: ['H', 'G', 'F', 'E', 'D', 'C', 'B', 'A'],
-      leftCols: [10, 9, 8, 7, 6],
-      rightCols: [5, 4, 3, 2, 1],
-      occupiedSeats: {'E7', 'E6'},
-      bookedSeats: {'D4'},
+      rowsFromTop: ['K', 'J', 'H', 'G', 'F', 'E', 'D', 'C', 'B', 'A'],
+      leftCols: [14, 13, 12, 11, 10, 9, 8],
+      rightCols: [7, 6, 5, 4, 3, 2, 1],
+      occupiedSeats: {'G9', 'E5'},
+      bookedSeats: {'F8', 'F7'},
+    ),
+  ),
+  _CinemaLocationItem(
+    id: 'cinepolis-pejaten-village',
+    name: 'CINÉPOLIS PEJATEN VILLAGE',
+    distanceLabel: '(4.40 km)',
+    city: 'Jakarta',
+    brand: 'Cinépolis',
+    infoText:
+        'Pejaten Village Lt. 3, Pasar Minggu, Jakarta Selatan • Tersedia ScreenX & Reguler 2D.',
+    studios: [
+      _StudioShowGroup(
+        studioName: 'ScreenX',
+        priceIdr: 85000,
+        times: ['14:15', '17:05', '19:55'],
+      ),
+      _StudioShowGroup(
+        studioName: 'Reguler 2D',
+        priceIdr: 50000,
+        times: ['13:10', '15:45', '18:30', '21:15'],
+      ),
+    ],
+    seatLayout: _CinemaSeatLayoutConfig(
+      rowsFromTop: ['J', 'H', 'G', 'F', 'E', 'D', 'C', 'B', 'A'],
+      leftCols: [13, 12, 11, 10, 9, 8, 7],
+      rightCols: [6, 5, 4, 3, 2, 1],
+      occupiedSeats: {'F6', 'C8'},
+      bookedSeats: {'E7'},
     ),
   ),
   _CinemaLocationItem(
@@ -411,7 +526,15 @@ class _CinemaBookingPageState extends State<CinemaBookingPage> {
   String? _selectedStudioFilter;
   bool _showSearch = false;
   final TextEditingController _searchCtrl = TextEditingController();
-  final Set<String> _expandedIds = {'kokas-xxi', 'gandaria-xxi', 'lotte-xxi'};
+  final Set<String> _expandedIds = {
+    'setiabudi-xxi',
+    'kokas-xxi',
+    'gandaria-xxi',
+    'plaza-indonesia-xxi',
+    'lotte-xxi',
+    'cinepolis-senayan-park',
+    'cinepolis-pejaten-village',
+  };
 
   _SelectedShowtime? _activeShowtime;
   int _targetSeatCount = 0;
@@ -426,17 +549,13 @@ class _CinemaBookingPageState extends State<CinemaBookingPage> {
   String get _movieTitle =>
       widget.event.title.isNotEmpty ? widget.event.title : 'OBSESSION';
 
+  _DateSlot get _currentSlot => _dateSlots[_dateIndex];
+
   bool get _hasPendingSelection =>
       _activeShowtime != null || _selectedSeats.isNotEmpty || _targetSeatCount > 0;
 
-  bool get _isDate13Selected => _dateSlots[_dateIndex].dayNum == '13';
-
-  /// Untuk tanggal 13 dibuat "kosong dikit aja": mayoritas tersedia,
-  /// hanya sedikit kursi terisi (dan tidak ada bookedSeats bawaan yang ramai).
   _CinemaSeatLayoutConfig _effectiveLayout(_CinemaLocationItem cinema) {
     final base = cinema.seatLayout;
-    if (!_isDate13Selected) return base;
-
     final lightOccupied = base.occupiedSeats.isNotEmpty
         ? base.occupiedSeats.take(2).toSet()
         : <String>{'E8', 'E9'};
@@ -452,56 +571,38 @@ class _CinemaBookingPageState extends State<CinemaBookingPage> {
     );
   }
 
-  bool _isShowtimePast(String timeStr) {
-    final slot = _dateSlots[_dateIndex];
-    final parts = timeStr.split(':');
-    if (parts.length != 2) return false;
-    final hour = int.tryParse(parts[0]);
-    final minute = int.tryParse(parts[1]);
-    if (hour == null || minute == null) return false;
-
-    final showDt = DateTime(
-      slot.dateValue.year,
-      slot.dateValue.month,
-      slot.dateValue.day,
-      hour,
-      minute,
-    );
-    return showDt.isBefore(DateTime.now());
-  }
-
-  void _showPastShowtimeMessage() {
+  void _showWarningSnack(String message) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-            'Sudah lewat jam tayang',
-            style: TextStyle(
-              color: Colors.white,
+            message,
+            style: const TextStyle(
+              color: _white,
               fontWeight: FontWeight.w700,
             ),
           ),
-          backgroundColor: _purpleWarningBg,
+          backgroundColor: _brownWarningBg,
           behavior: SnackBarBehavior.floating,
-          duration: Duration(seconds: 2),
+          duration: const Duration(seconds: 2),
         ),
       );
+  }
+
+  List<_StudioShowGroup> _studiosForCinema(_CinemaLocationItem cinema) {
+    if (_selectedStudioFilter == null) return cinema.studios;
+    return cinema.studios
+        .where((s) => s.studioName == _selectedStudioFilter)
+        .toList();
   }
 
   List<_CinemaLocationItem> get _filteredCinemas {
     final q = _searchCtrl.text.trim().toLowerCase();
     return _cinemaLocations.where((c) {
       if (c.city != _selectedCity) return false;
-      if (_selectedBrand != null) {
-        if (_selectedBrand == 'The Premiere') {
-          final hasPremiere =
-              c.brand == 'The Premiere' ||
-              c.studios.any((s) => s.studioName == 'The Premiere');
-          if (!hasPremiere) return false;
-        } else if (c.brand != _selectedBrand) {
-          return false;
-        }
+      if (_selectedBrand != null && c.brand != _selectedBrand) {
+        return false;
       }
       if (_selectedStudioFilter != null &&
           !c.studios.any((s) => s.studioName == _selectedStudioFilter)) {
@@ -535,7 +636,6 @@ class _CinemaBookingPageState extends State<CinemaBookingPage> {
     });
   }
 
-  /// Saat klik "Ya, balik": batalkan pesanan kursi & kembali ke pilihan bioskop & jam tayang.
   Future<bool> _confirmBackToShowtime() async {
     final result = await showDialog<bool>(
       context: context,
@@ -553,13 +653,13 @@ class _CinemaBookingPageState extends State<CinemaBookingPage> {
                 height: 64,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: Colors.white.withValues(alpha: 0.12),
+                  color: _white.withValues(alpha: 0.12),
                 ),
                 child: const Center(
                   child: Text(
                     'i',
                     style: TextStyle(
-                      color: Colors.white70,
+                      color: _whiteSoft,
                       fontSize: 32,
                       fontWeight: FontWeight.w500,
                     ),
@@ -571,7 +671,7 @@ class _CinemaBookingPageState extends State<CinemaBookingPage> {
                 'Mau ke halaman sebelumnya',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: Colors.white,
+                  color: _white,
                   fontSize: 18,
                   fontWeight: FontWeight.w800,
                 ),
@@ -581,7 +681,7 @@ class _CinemaBookingPageState extends State<CinemaBookingPage> {
                 'Pesananmu bakal dibatalin, tapi kalau berubah pikiran bisa pesen ulang, kok.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: Colors.white70,
+                  color: _whiteSoft,
                   fontSize: 13,
                   height: 1.4,
                 ),
@@ -593,8 +693,8 @@ class _CinemaBookingPageState extends State<CinemaBookingPage> {
                     child: OutlinedButton(
                       onPressed: () => Navigator.pop(ctx, false),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: Colors.white,
-                        side: const BorderSide(color: Colors.white38),
+                        foregroundColor: _white,
+                        side: const BorderSide(color: _borderColor),
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(24),
@@ -611,8 +711,8 @@ class _CinemaBookingPageState extends State<CinemaBookingPage> {
                     child: ElevatedButton(
                       onPressed: () => Navigator.pop(ctx, true),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.white,
-                        foregroundColor: const Color(0xFF140529),
+                        backgroundColor: _white,
+                        foregroundColor: _bg,
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(24),
@@ -653,21 +753,21 @@ class _CinemaBookingPageState extends State<CinemaBookingPage> {
         title: Text(
           cinema.name,
           style: const TextStyle(
-            color: Colors.white,
+            color: _white,
             fontSize: 15.5,
             fontWeight: FontWeight.w800,
           ),
         ),
         content: Text(
           cinema.infoText,
-          style: const TextStyle(color: Colors.white70, fontSize: 13),
+          style: const TextStyle(color: _whiteSoft, fontSize: 13),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
             child: const Text(
               'Tutup',
-              style: TextStyle(color: Color(0xFFC084FC)),
+              style: TextStyle(color: _white),
             ),
           ),
         ],
@@ -684,7 +784,6 @@ class _CinemaBookingPageState extends State<CinemaBookingPage> {
       ),
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSheetState) {
-          const formats = ['Reguler 2D', 'IMAX', 'The Premiere'];
           return SafeArea(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
@@ -695,7 +794,7 @@ class _CinemaBookingPageState extends State<CinemaBookingPage> {
                   const Text(
                     'Filter Format Studio',
                     style: TextStyle(
-                      color: Colors.white,
+                      color: _white,
                       fontWeight: FontWeight.w800,
                       fontSize: 16,
                     ),
@@ -712,14 +811,19 @@ class _CinemaBookingPageState extends State<CinemaBookingPage> {
                           setState(() => _selectedStudioFilter = null);
                           setSheetState(() {});
                         },
-                        selectedColor: _violet,
+                        selectedColor: _brownAccent,
                         backgroundColor: _cardBg,
+                        side: BorderSide(
+                          color: _selectedStudioFilter == null
+                              ? _white
+                              : _borderColor,
+                        ),
                         labelStyle: const TextStyle(
-                          color: Colors.white,
+                          color: _white,
                           fontSize: 12,
                         ),
                       ),
-                      ...formats.map((fmt) {
+                      ..._studioFormats.map((fmt) {
                         final sel = _selectedStudioFilter == fmt;
                         return ChoiceChip(
                           label: Text(fmt),
@@ -730,10 +834,13 @@ class _CinemaBookingPageState extends State<CinemaBookingPage> {
                             });
                             setSheetState(() {});
                           },
-                          selectedColor: _violet,
+                          selectedColor: _brownAccent,
                           backgroundColor: _cardBg,
+                          side: BorderSide(
+                            color: sel ? _white : _borderColor,
+                          ),
                           labelStyle: const TextStyle(
-                            color: Colors.white,
+                            color: _white,
                             fontSize: 12,
                           ),
                         );
@@ -754,8 +861,11 @@ class _CinemaBookingPageState extends State<CinemaBookingPage> {
     _StudioShowGroup studio,
     String time,
   ) async {
-    if (_isShowtimePast(time)) {
-      _showPastShowtimeMessage();
+    final slot = _currentSlot;
+    if (!slot.isBookable) {
+      _showWarningSnack(
+        'Tanggal ${slot.dayNum} belum bisa dipesan. Pemesanan dibuka untuk tanggal 13–15.',
+      );
       return;
     }
 
@@ -763,7 +873,7 @@ class _CinemaBookingPageState extends State<CinemaBookingPage> {
       cinema: cinema,
       studio: studio,
       time: time,
-      dateLabel: _dateSlots[_dateIndex].fullDate,
+      dateLabel: slot.fullDate,
     );
 
     final sameShowtime = _activeShowtime?.cinema.id == cinema.id &&
@@ -786,7 +896,7 @@ class _CinemaBookingPageState extends State<CinemaBookingPage> {
             decoration: const BoxDecoration(
               color: _sheetBg,
               borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
-              border: Border(top: BorderSide(color: Colors.white12)),
+              border: Border(top: BorderSide(color: _borderColor)),
             ),
             child: SafeArea(
               top: false,
@@ -804,7 +914,7 @@ class _CinemaBookingPageState extends State<CinemaBookingPage> {
                           constraints: const BoxConstraints(),
                           icon: const Icon(
                             Icons.close,
-                            color: Colors.white,
+                            color: _white,
                             size: 22,
                           ),
                         ),
@@ -813,7 +923,7 @@ class _CinemaBookingPageState extends State<CinemaBookingPage> {
                           child: Text(
                             'How many seats needed?',
                             style: TextStyle(
-                              color: Colors.white,
+                              color: _white,
                               fontSize: 18,
                               fontWeight: FontWeight.w800,
                             ),
@@ -822,12 +932,12 @@ class _CinemaBookingPageState extends State<CinemaBookingPage> {
                       ],
                     ),
                     const SizedBox(height: 12),
-                    const Divider(color: Colors.white12, height: 1),
+                    const Divider(color: _borderColor, height: 1),
                     const SizedBox(height: 14),
                     Text(
                       _movieTitle.toUpperCase(),
                       style: const TextStyle(
-                        color: Colors.white,
+                        color: _white,
                         fontSize: 17,
                         fontWeight: FontWeight.w900,
                         letterSpacing: 0.3,
@@ -837,7 +947,7 @@ class _CinemaBookingPageState extends State<CinemaBookingPage> {
                     Text(
                       '${chosen.dateLabel} • ${cinema.name} • ${studio.studioName}',
                       style: const TextStyle(
-                        color: Colors.white70,
+                        color: _whiteSoft,
                         fontSize: 12.5,
                         fontWeight: FontWeight.w500,
                       ),
@@ -846,7 +956,7 @@ class _CinemaBookingPageState extends State<CinemaBookingPage> {
                     const Text(
                       '• Tiket yang sudah dipesan tidak dapat ditukar atau dikembalikan.',
                       style: TextStyle(
-                        color: _amberNote,
+                        color: _whiteSoft,
                         fontSize: 12,
                         height: 1.4,
                       ),
@@ -855,7 +965,7 @@ class _CinemaBookingPageState extends State<CinemaBookingPage> {
                     const Text(
                       '• Penonton usia 2 tahun ke atas wajib memiliki tiket.',
                       style: TextStyle(
-                        color: _amberNote,
+                        color: _whiteSoft,
                         fontSize: 12,
                         height: 1.4,
                       ),
@@ -869,7 +979,7 @@ class _CinemaBookingPageState extends State<CinemaBookingPage> {
                       decoration: BoxDecoration(
                         color: _cardBg,
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: Colors.white12),
+                        border: Border.all(color: _borderColor),
                       ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -877,7 +987,7 @@ class _CinemaBookingPageState extends State<CinemaBookingPage> {
                           Text(
                             time,
                             style: const TextStyle(
-                              color: Colors.white,
+                              color: _white,
                               fontSize: 15,
                               fontWeight: FontWeight.w800,
                             ),
@@ -885,7 +995,7 @@ class _CinemaBookingPageState extends State<CinemaBookingPage> {
                           Text(
                             _idr(studio.priceIdr),
                             style: const TextStyle(
-                              color: _greenPrice,
+                              color: _white,
                               fontSize: 14.5,
                               fontWeight: FontWeight.w800,
                             ),
@@ -909,7 +1019,7 @@ class _CinemaBookingPageState extends State<CinemaBookingPage> {
                             '$tempCount',
                             textAlign: TextAlign.center,
                             style: const TextStyle(
-                              color: Colors.white,
+                              color: _white,
                               fontSize: 22,
                               fontWeight: FontWeight.w900,
                             ),
@@ -947,10 +1057,10 @@ class _CinemaBookingPageState extends State<CinemaBookingPage> {
                               }
                             : null,
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: _violet,
-                          disabledBackgroundColor: Colors.white12,
-                          foregroundColor: Colors.white,
-                          disabledForegroundColor: Colors.white38,
+                          backgroundColor: _brownAccent,
+                          disabledBackgroundColor: _cardBg,
+                          foregroundColor: _white,
+                          disabledForegroundColor: _whiteMuted,
                           padding: const EdgeInsets.symmetric(vertical: 14),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(28),
@@ -981,22 +1091,9 @@ class _CinemaBookingPageState extends State<CinemaBookingPage> {
       return;
     }
     if (_activeShowtime == null || _targetSeatCount <= 0) {
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Atur jumlah kursi (> 0) terlebih dahulu dengan tombol + di atas denah.',
-              style: TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            backgroundColor: _purpleWarningBg,
-            behavior: SnackBarBehavior.floating,
-            duration: Duration(seconds: 2),
-          ),
-        );
+      _showWarningSnack(
+        'Atur jumlah kursi (> 0) terlebih dahulu dengan tombol + di atas denah.',
+      );
       return;
     }
 
@@ -1058,21 +1155,21 @@ class _CinemaBookingPageState extends State<CinemaBookingPage> {
     final isSelected = _selectedSeats.contains(code);
 
     Color fill = _availableSeat;
-    Color border = Colors.white24;
-    Color textColor = const Color(0xFF93C5FD);
+    Color border = _borderColor;
+    Color textColor = _whiteSoft;
 
     if (isOccupied) {
       fill = _occupiedRed;
       border = _occupiedRed;
-      textColor = Colors.white;
+      textColor = _white;
     } else if (isBooked) {
       fill = _bookedGrey;
       border = _bookedGrey;
-      textColor = Colors.white;
+      textColor = _white;
     } else if (isSelected) {
-      fill = _violet;
-      border = Colors.white;
-      textColor = Colors.white;
+      fill = _brownAccent;
+      border = _white;
+      textColor = _white;
     }
 
     return Padding(
@@ -1115,7 +1212,7 @@ class _CinemaBookingPageState extends State<CinemaBookingPage> {
       decoration: BoxDecoration(
         color: _panel,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: _violet),
+        border: Border.all(color: _brownAccent),
       ),
       child: Column(
         children: [
@@ -1125,7 +1222,7 @@ class _CinemaBookingPageState extends State<CinemaBookingPage> {
                 child: Text(
                   '${show.cinema.name} • ${show.studio.studioName} (${show.time})',
                   style: const TextStyle(
-                    color: Colors.white,
+                    color: _white,
                     fontWeight: FontWeight.w800,
                     fontSize: 12.5,
                   ),
@@ -1140,7 +1237,7 @@ class _CinemaBookingPageState extends State<CinemaBookingPage> {
                 child: const Text(
                   'Ganti tempat',
                   style: TextStyle(
-                    color: Color(0xFFC084FC),
+                    color: _whiteSoft,
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
                   ),
@@ -1154,7 +1251,7 @@ class _CinemaBookingPageState extends State<CinemaBookingPage> {
             decoration: BoxDecoration(
               color: _cardBg,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: Colors.white12),
+              border: Border.all(color: _borderColor),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1162,7 +1259,7 @@ class _CinemaBookingPageState extends State<CinemaBookingPage> {
                 const Text(
                   'Jumlah kursi:',
                   style: TextStyle(
-                    color: Colors.white70,
+                    color: _whiteSoft,
                     fontSize: 12.5,
                     fontWeight: FontWeight.w700,
                   ),
@@ -1181,7 +1278,7 @@ class _CinemaBookingPageState extends State<CinemaBookingPage> {
                         '$_targetSeatCount',
                         textAlign: TextAlign.center,
                         style: const TextStyle(
-                          color: Colors.white,
+                          color: _white,
                           fontSize: 18,
                           fontWeight: FontWeight.w900,
                         ),
@@ -1215,25 +1312,25 @@ class _CinemaBookingPageState extends State<CinemaBookingPage> {
             padding: const EdgeInsets.symmetric(vertical: 9),
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.08),
+              color: _white.withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(6),
-              border: Border.all(color: Colors.white24),
+              border: Border.all(color: _borderColor),
             ),
-            child: const Column(
+            child: Column(
               children: [
-                Text(
+                const Text(
                   'Area Layar',
                   style: TextStyle(
-                    color: Colors.white70,
+                    color: _whiteSoft,
                     fontSize: 11.5,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 1.2,
                   ),
                 ),
                 Text(
-                  'Cinema XXI',
-                  style: TextStyle(
-                    color: Colors.white38,
+                  show.cinema.brand == 'Cinépolis' ? 'Cinépolis' : 'Cinema XXI',
+                  style: const TextStyle(
+                    color: _whiteMuted,
                     fontSize: 9.5,
                     fontStyle: FontStyle.italic,
                   ),
@@ -1292,7 +1389,7 @@ class _CinemaBookingPageState extends State<CinemaBookingPage> {
           const SizedBox(height: 8),
           Text(
             'Kursi dipilih (${_selectedSeats.length}/$_targetSeatCount): ${_selectedSeats.isEmpty ? "-" : _selectedSeats.join(", ")}',
-            style: const TextStyle(color: Colors.white70, fontSize: 12),
+            style: const TextStyle(color: _whiteSoft, fontSize: 12),
           ),
         ],
       ),
@@ -1305,7 +1402,7 @@ class _CinemaBookingPageState extends State<CinemaBookingPage> {
       decoration: BoxDecoration(
         color: _panel,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white12),
+        border: Border.all(color: _borderColor),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1313,23 +1410,23 @@ class _CinemaBookingPageState extends State<CinemaBookingPage> {
           Text(
             _movieTitle,
             style: const TextStyle(
-              color: Colors.white,
+              color: _white,
               fontSize: 18,
               fontWeight: FontWeight.w900,
             ),
           ),
           const SizedBox(height: 6),
           Text(
-            '${widget.event.subCategory.label} • ${_dateSlots[_dateIndex].fullDate}',
-            style: const TextStyle(color: Colors.white70, fontSize: 12.5),
+            '${widget.event.subCategory.label} • ${_currentSlot.fullDate}',
+            style: const TextStyle(color: _whiteSoft, fontSize: 12.5),
           ),
           const SizedBox(height: 12),
           Text(
             widget.event.subtitle.isNotEmpty
                 ? widget.event.subtitle
-                : 'Pilih jadwal tayang pada tab Jadwal, tentukan jumlah kursi (mulai dari 0), lalu pilih kursi sesuai denah bioskop.',
+                : 'Tiket dapat dipesan untuk tanggal 13–15. Pilih jadwal tayang, tentukan jumlah kursi, lalu pilih kursi pada denah.',
             style: const TextStyle(
-              color: Colors.white70,
+              color: _whiteSoft,
               fontSize: 13,
               height: 1.45,
             ),
@@ -1343,6 +1440,7 @@ class _CinemaBookingPageState extends State<CinemaBookingPage> {
   Widget build(BuildContext context) {
     final cartCount = PasslyApiService.instance.totalCartCount;
     final cinemas = _filteredCinemas;
+    final activeSlot = _currentSlot;
     final unitPrice = _activeShowtime?.studio.priceIdr ?? 0;
     final total = _selectedSeats.length * unitPrice;
     final canAddToCart = _activeShowtime != null &&
@@ -1358,8 +1456,8 @@ class _CinemaBookingPageState extends State<CinemaBookingPage> {
       child: Scaffold(
         backgroundColor: _bg,
         appBar: AppBar(
-          backgroundColor: const Color(0xFF1A0736),
-          foregroundColor: Colors.white,
+          backgroundColor: _appBarBg,
+          foregroundColor: _white,
           leading: IconButton(
             icon: const Icon(Icons.arrow_back),
             onPressed: () async {
@@ -1406,7 +1504,7 @@ class _CinemaBookingPageState extends State<CinemaBookingPage> {
                 ),
               ],
             ),
-            const Divider(color: Colors.white12, height: 1),
+            const Divider(color: _borderColor, height: 1),
             const SizedBox(height: 14),
             if (_tabIndex == 1)
               _buildDetailTab()
@@ -1426,42 +1524,57 @@ class _CinemaBookingPageState extends State<CinemaBookingPage> {
                     final d = _dateSlots[i];
                     final selected = i == _dateIndex;
                     return GestureDetector(
-                      onTap: () => setState(() {
-                        _dateIndex = i;
-                        _selectedSeats.clear();
-                        _targetSeatCount = 0;
-                      }),
-                      child: Container(
-                        width: 56,
-                        padding: const EdgeInsets.symmetric(vertical: 6),
-                        decoration: BoxDecoration(
-                          color: selected ? _teal : _panel,
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(
-                            color: selected ? Colors.white : Colors.white12,
+                      onTap: () {
+                        setState(() {
+                          _dateIndex = i;
+                          _selectedSeats.clear();
+                          _targetSeatCount = 0;
+                          if (!d.isBookable) {
+                            _activeShowtime = null;
+                          }
+                        });
+                        if (!d.isBookable) {
+                          _showWarningSnack(
+                            'Tanggal ${d.dayNum} belum bisa dipesan.',
+                          );
+                        }
+                      },
+                      child: Opacity(
+                        opacity: d.isBookable ? 1.0 : 0.55,
+                        child: Container(
+                          width: 56,
+                          padding: const EdgeInsets.symmetric(vertical: 6),
+                          decoration: BoxDecoration(
+                            color: selected
+                                ? (d.isBookable ? _brownAccent : _expiredSlotBg)
+                                : _panel,
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(
+                              color: selected ? _white : _borderColor,
+                            ),
                           ),
-                        ),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(
-                              d.topLabel,
-                              style: TextStyle(
-                                color: selected ? Colors.white : Colors.white60,
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                d.topLabel,
+                                style: TextStyle(
+                                  color: selected ? _white : _whiteMuted,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              d.dayNum,
-                              style: TextStyle(
-                                color: selected ? Colors.white : Colors.white38,
-                                fontSize: 15,
-                                fontWeight: FontWeight.w800,
+                              const SizedBox(height: 2),
+                              Text(
+                                d.dayNum,
+                                style: const TextStyle(
+                                  color: _white,
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w800,
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     );
@@ -1469,60 +1582,64 @@ class _CinemaBookingPageState extends State<CinemaBookingPage> {
                 ),
               ),
               const SizedBox(height: 14),
-              Row(
-                children: [
-                  InkWell(
-                    onTap: _openFilterSheet,
-                    borderRadius: BorderRadius.circular(20),
-                    child: Container(
-                      width: 40,
-                      height: 36,
-                      decoration: BoxDecoration(
-                        color: _selectedStudioFilter != null ? _violet : _panel,
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: Colors.white24),
-                      ),
-                      child: const Icon(
-                        Icons.tune,
-                        color: Colors.white,
-                        size: 18,
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    InkWell(
+                      onTap: _openFilterSheet,
+                      borderRadius: BorderRadius.circular(20),
+                      child: Container(
+                        width: 40,
+                        height: 36,
+                        decoration: BoxDecoration(
+                          color: _selectedStudioFilter != null
+                              ? _brownAccent
+                              : _panel,
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: _borderColor),
+                        ),
+                        child: const Icon(
+                          Icons.tune,
+                          color: _white,
+                          size: 18,
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  _BrandPill(
-                    label: 'Cinema XXI',
-                    selected: _selectedBrand == 'XXI',
-                    onTap: () => setState(() {
-                      _selectedBrand = _selectedBrand == 'XXI' ? null : 'XXI';
-                    }),
-                  ),
-                  const SizedBox(width: 8),
-                  _BrandPill(
-                    label: 'The Premiere',
-                    selected: _selectedBrand == 'The Premiere',
-                    onTap: () => setState(() {
-                      _selectedBrand = _selectedBrand == 'The Premiere'
-                          ? null
-                          : 'The Premiere';
-                    }),
-                  ),
-                  const Spacer(),
-                  IconButton(
-                    onPressed: () => setState(() => _showSearch = !_showSearch),
-                    icon: const Icon(Icons.search, color: Colors.white),
-                  ),
-                ],
+                    const SizedBox(width: 8),
+                    _BrandPill(
+                      label: 'Cinema XXI',
+                      selected: _selectedBrand == 'XXI',
+                      onTap: () => setState(() {
+                        _selectedBrand = _selectedBrand == 'XXI' ? null : 'XXI';
+                      }),
+                    ),
+                    const SizedBox(width: 8),
+                    _BrandPill(
+                      label: 'Cinépolis',
+                      selected: _selectedBrand == 'Cinépolis',
+                      onTap: () => setState(() {
+                        _selectedBrand =
+                            _selectedBrand == 'Cinépolis' ? null : 'Cinépolis';
+                      }),
+                    ),
+                    const SizedBox(width: 4),
+                    IconButton(
+                      onPressed: () => setState(() => _showSearch = !_showSearch),
+                      icon: const Icon(Icons.search, color: _white),
+                    ),
+                  ],
+                ),
               ),
               if (_showSearch) ...[
                 const SizedBox(height: 8),
                 TextField(
                   controller: _searchCtrl,
                   onChanged: (_) => setState(() {}),
-                  style: const TextStyle(color: Colors.white, fontSize: 13),
+                  style: const TextStyle(color: _white, fontSize: 13),
                   decoration: InputDecoration(
                     hintText: 'Cari nama bioskop...',
-                    hintStyle: const TextStyle(color: Colors.white54),
+                    hintStyle: const TextStyle(color: _whiteMuted),
                     filled: true,
                     fillColor: _panel,
                     contentPadding: const EdgeInsets.symmetric(
@@ -1531,7 +1648,15 @@ class _CinemaBookingPageState extends State<CinemaBookingPage> {
                     ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: Colors.white24),
+                      borderSide: const BorderSide(color: _borderColor),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: const BorderSide(color: _borderColor),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: const BorderSide(color: _white),
                     ),
                   ),
                 ),
@@ -1554,16 +1679,16 @@ class _CinemaBookingPageState extends State<CinemaBookingPage> {
                           vertical: 7,
                         ),
                         decoration: BoxDecoration(
-                          color: selected ? _teal : _panel,
+                          color: selected ? _brownAccent : _panel,
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(
-                            color: selected ? Colors.white : Colors.white24,
+                            color: selected ? _white : _borderColor,
                           ),
                         ),
                         child: Text(
                           city,
                           style: const TextStyle(
-                            color: Colors.white,
+                            color: _white,
                             fontWeight: FontWeight.w700,
                             fontSize: 12.5,
                           ),
@@ -1580,29 +1705,25 @@ class _CinemaBookingPageState extends State<CinemaBookingPage> {
                   decoration: BoxDecoration(
                     color: _panel,
                     borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: Colors.white12),
+                    border: Border.all(color: _borderColor),
                   ),
                   child: const Text(
                     'Tidak ada jadwal bioskop untuk filter yang dipilih.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: Colors.white70, fontSize: 12.5),
+                    style: TextStyle(color: _whiteSoft, fontSize: 12.5),
                   ),
                 )
               else
                 ...cinemas.map((cinema) {
                   final isExpanded = _expandedIds.contains(cinema.id);
-                  final visibleStudios = _selectedStudioFilter == null
-                      ? cinema.studios
-                      : cinema.studios
-                          .where((s) => s.studioName == _selectedStudioFilter)
-                          .toList();
+                  final visibleStudios = _studiosForCinema(cinema);
 
                   return Container(
                     margin: const EdgeInsets.only(bottom: 12),
                     decoration: BoxDecoration(
                       color: _panel,
                       borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: Colors.white12),
+                      border: Border.all(color: _borderColor),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1627,7 +1748,7 @@ class _CinemaBookingPageState extends State<CinemaBookingPage> {
                                         TextSpan(
                                           text: cinema.name,
                                           style: const TextStyle(
-                                            color: Colors.white,
+                                            color: _white,
                                             fontWeight: FontWeight.w900,
                                             fontSize: 14,
                                           ),
@@ -1635,7 +1756,7 @@ class _CinemaBookingPageState extends State<CinemaBookingPage> {
                                         TextSpan(
                                           text: ' ${cinema.distanceLabel}',
                                           style: const TextStyle(
-                                            color: Colors.white54,
+                                            color: _whiteMuted,
                                             fontWeight: FontWeight.w600,
                                             fontSize: 12.5,
                                           ),
@@ -1648,14 +1769,14 @@ class _CinemaBookingPageState extends State<CinemaBookingPage> {
                                   isExpanded
                                       ? Icons.keyboard_arrow_up
                                       : Icons.keyboard_arrow_down,
-                                  color: Colors.white70,
+                                  color: _whiteSoft,
                                 ),
                               ],
                             ),
                           ),
                         ),
                         if (isExpanded) ...[
-                          const Divider(color: Colors.white12, height: 1),
+                          const Divider(color: _borderColor, height: 1),
                           Padding(
                             padding: const EdgeInsets.all(14),
                             child: Column(
@@ -1672,8 +1793,8 @@ class _CinemaBookingPageState extends State<CinemaBookingPage> {
                                     ),
                                   ),
                                   style: OutlinedButton.styleFrom(
-                                    foregroundColor: Colors.white,
-                                    side: const BorderSide(color: _teal),
+                                    foregroundColor: _white,
+                                    side: const BorderSide(color: _brownAccent),
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(20),
                                     ),
@@ -1699,7 +1820,7 @@ class _CinemaBookingPageState extends State<CinemaBookingPage> {
                                             Text(
                                               studio.studioName,
                                               style: const TextStyle(
-                                                color: Colors.white,
+                                                color: _white,
                                                 fontWeight: FontWeight.w800,
                                                 fontSize: 14,
                                               ),
@@ -1707,7 +1828,7 @@ class _CinemaBookingPageState extends State<CinemaBookingPage> {
                                             Text(
                                               _idr(studio.priceIdr),
                                               style: const TextStyle(
-                                                color: _greenPrice,
+                                                color: _whiteSoft,
                                                 fontWeight: FontWeight.w800,
                                                 fontSize: 13.5,
                                               ),
@@ -1719,8 +1840,9 @@ class _CinemaBookingPageState extends State<CinemaBookingPage> {
                                           spacing: 8,
                                           runSpacing: 8,
                                           children: studio.times.map((t) {
-                                            final isPast = _isShowtimePast(t);
-                                            final isChosen = !isPast &&
+                                            final isLocked =
+                                                !activeSlot.isBookable;
+                                            final isChosen = !isLocked &&
                                                 _activeShowtime?.cinema.id ==
                                                     cinema.id &&
                                                 _activeShowtime?.studio
@@ -1728,8 +1850,7 @@ class _CinemaBookingPageState extends State<CinemaBookingPage> {
                                                     studio.studioName &&
                                                 _activeShowtime?.time == t &&
                                                 _activeShowtime?.dateLabel ==
-                                                    _dateSlots[_dateIndex]
-                                                        .fullDate;
+                                                    activeSlot.fullDate;
 
                                             return InkWell(
                                               onTap: () => _onTapShowtime(
@@ -1747,27 +1868,27 @@ class _CinemaBookingPageState extends State<CinemaBookingPage> {
                                                 ),
                                                 alignment: Alignment.center,
                                                 decoration: BoxDecoration(
-                                                  color: isPast
+                                                  color: isLocked
                                                       ? _expiredSlotBg
                                                       : (isChosen
-                                                          ? _violet
+                                                          ? _brownAccent
                                                           : _panelAlt),
                                                   borderRadius:
                                                       BorderRadius.circular(8),
                                                   border: Border.all(
-                                                    color: isPast
+                                                    color: isLocked
                                                         ? _bookedGrey
                                                         : (isChosen
-                                                            ? Colors.white
-                                                            : Colors.white24),
+                                                            ? _white
+                                                            : _borderColor),
                                                   ),
                                                 ),
                                                 child: Text(
                                                   t,
                                                   style: TextStyle(
-                                                    color: isPast
-                                                        ? Colors.white60
-                                                        : Colors.white,
+                                                    color: isLocked
+                                                        ? _whiteMuted
+                                                        : _white,
                                                     fontWeight: FontWeight.w700,
                                                     fontSize: 13,
                                                   ),
@@ -1795,8 +1916,8 @@ class _CinemaBookingPageState extends State<CinemaBookingPage> {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: const BoxDecoration(
-              color: Color(0xFF1A0736),
-              border: Border(top: BorderSide(color: Colors.white12)),
+              color: _appBarBg,
+              border: Border(top: BorderSide(color: _borderColor)),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1808,14 +1929,14 @@ class _CinemaBookingPageState extends State<CinemaBookingPage> {
                     Text(
                       '${_selectedSeats.length} kursi dipilih',
                       style: const TextStyle(
-                        color: Colors.white70,
+                        color: _whiteSoft,
                         fontSize: 12,
                       ),
                     ),
                     Text(
                       _idr(total),
                       style: const TextStyle(
-                        color: Colors.white,
+                        color: _white,
                         fontWeight: FontWeight.w800,
                         fontSize: 17,
                       ),
@@ -1825,9 +1946,10 @@ class _CinemaBookingPageState extends State<CinemaBookingPage> {
                 ElevatedButton(
                   onPressed: canAddToCart ? _addToCart : null,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: _violet,
-                    disabledBackgroundColor: Colors.white12,
-                    foregroundColor: Colors.white,
+                    backgroundColor: _brownAccent,
+                    disabledBackgroundColor: _cardBg,
+                    foregroundColor: _white,
+                    disabledForegroundColor: _whiteMuted,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 20,
                       vertical: 12,
@@ -1867,13 +1989,13 @@ class _SeatLegendItem extends StatelessWidget {
           decoration: BoxDecoration(
             color: color,
             borderRadius: BorderRadius.circular(3),
-            border: Border.all(color: Colors.white24),
+            border: Border.all(color: _borderColor),
           ),
         ),
         const SizedBox(width: 5),
         Text(
           label,
-          style: const TextStyle(color: Colors.white70, fontSize: 11),
+          style: const TextStyle(color: _whiteSoft, fontSize: 11),
         ),
       ],
     );
@@ -1900,7 +2022,7 @@ class _TopTabItem extends StatelessWidget {
         decoration: BoxDecoration(
           border: Border(
             bottom: BorderSide(
-              color: active ? _teal : Colors.transparent,
+              color: active ? _brownAccent : Colors.transparent,
               width: 2.5,
             ),
           ),
@@ -1908,7 +2030,7 @@ class _TopTabItem extends StatelessWidget {
         child: Text(
           label,
           style: TextStyle(
-            color: active ? Colors.white : Colors.white54,
+            color: active ? _white : _whiteMuted,
             fontWeight: FontWeight.w700,
             fontSize: 14,
           ),
@@ -1936,14 +2058,14 @@ class _BrandPill extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color: selected ? _violet : _panel,
+          color: selected ? _brownAccent : _panel,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: selected ? Colors.white : Colors.white24),
+          border: Border.all(color: selected ? _white : _borderColor),
         ),
         child: Text(
           label,
           style: const TextStyle(
-            color: Colors.white,
+            color: _white,
             fontWeight: FontWeight.w700,
             fontSize: 12,
           ),
@@ -1970,16 +2092,15 @@ class _SeatStepBtn extends StatelessWidget {
         height: 42,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color:
-              enabled ? Colors.white.withValues(alpha: 0.06) : Colors.transparent,
+          color: enabled ? _brownActive.withValues(alpha: 0.35) : Colors.transparent,
           border: Border.all(
-            color: enabled ? Colors.white38 : Colors.white12,
+            color: enabled ? _borderColor : _panelAlt,
             width: 1.4,
           ),
         ),
         child: Icon(
           icon,
-          color: enabled ? Colors.white : Colors.white30,
+          color: enabled ? _white : _whiteMuted,
           size: 20,
         ),
       ),

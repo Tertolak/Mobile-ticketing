@@ -14,13 +14,18 @@ String _idr(int amount) {
   return 'IDR $buf';
 }
 
-const _bg = Color(0xFF140529);
-const _panel = Color(0xFF220A42);
-const _panelAlt = Color(0xFF1B0836);
-const _green = Color(0xFF15803D);
-const _f1Red = Color(0xFFE10600);
-const _purpleAccent = Color(0xFF7C3AED);
-const _tealAccent = Color(0xFF0D9488);
+const _bg = Color(0xFF1A110C);
+const _appBarBg = Color(0xFF241710);
+const _panel = Color(0xFF2B1C14);
+const _panelAlt = Color(0xFF22150E);
+const _cardBg = Color(0xFF3A261B);
+const _borderColor = Color(0xFF52392B);
+const _brownSelected = Color(0xFF7F5539);
+const _brownAccent = Color(0xFF9C6644);
+const _brownMarker = Color(0xFFB07D56);
+const _white = Color(0xFFFFFFFF);
+const _whiteSoft = Color(0xFFF5ECE3);
+const _whiteMuted = Color(0xFFCBB8A6);
 
 class _TicketVariant {
   final String id;
@@ -944,9 +949,11 @@ class _F1TicketPageState extends State<F1TicketPage> {
             ..hideCurrentSnackBar()
             ..showSnackBar(
               const SnackBar(
-                content:
-                    Text('Maksimal 3 paket F1 Experiences untuk dibandingkan.'),
-                backgroundColor: Color(0xFF4C1D95),
+                content: Text(
+                  'Maksimal 3 paket F1 Experiences untuk dibandingkan.',
+                  style: TextStyle(color: _white),
+                ),
+                backgroundColor: _brownSelected,
                 behavior: SnackBarBehavior.floating,
                 duration: Duration(seconds: 2),
               ),
@@ -982,7 +989,7 @@ class _F1TicketPageState extends State<F1TicketPage> {
             const Text(
               "WHAT'S INCLUDED?",
               style: TextStyle(
-                color: Color(0xFFC084FC),
+                color: _whiteMuted,
                 fontSize: 10.5,
                 fontWeight: FontWeight.w800,
                 letterSpacing: 0.8,
@@ -992,7 +999,7 @@ class _F1TicketPageState extends State<F1TicketPage> {
             Text(
               v.name,
               style: const TextStyle(
-                color: Colors.white,
+                color: _white,
                 fontSize: 15.5,
                 fontWeight: FontWeight.bold,
               ),
@@ -1012,14 +1019,14 @@ class _F1TicketPageState extends State<F1TicketPage> {
                       const Icon(
                         Icons.check_circle_outline,
                         size: 15,
-                        color: Color(0xFF6EE7B7),
+                        color: _white,
                       ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           item,
                           style: const TextStyle(
-                            color: Colors.white,
+                            color: _whiteSoft,
                             fontSize: 12.5,
                           ),
                         ),
@@ -1035,7 +1042,7 @@ class _F1TicketPageState extends State<F1TicketPage> {
             onPressed: () => Navigator.pop(ctx),
             child: const Text(
               'Tutup',
-              style: TextStyle(color: Color(0xFFC084FC)),
+              style: TextStyle(color: _white),
             ),
           ),
         ],
@@ -1050,8 +1057,11 @@ class _F1TicketPageState extends State<F1TicketPage> {
         ..hideCurrentSnackBar()
         ..showSnackBar(
           const SnackBar(
-            content: Text('Pilih minimal 2 paket untuk membandingkan.'),
-            backgroundColor: Color(0xFF4C1D95),
+            content: Text(
+              'Pilih minimal 2 paket untuk membandingkan.',
+              style: TextStyle(color: _white),
+            ),
+            backgroundColor: _brownSelected,
             behavior: SnackBarBehavior.floating,
             duration: Duration(seconds: 2),
           ),
@@ -1134,8 +1144,11 @@ class _F1TicketPageState extends State<F1TicketPage> {
           ..hideCurrentSnackBar()
           ..showSnackBar(
             SnackBar(
-              content: Text('$addedCount tiket masuk ke keranjang.'),
-              backgroundColor: _green,
+              content: Text(
+                '$addedCount tiket masuk ke keranjang.',
+                style: const TextStyle(color: _white),
+              ),
+              backgroundColor: _brownAccent,
               behavior: SnackBarBehavior.floating,
               duration: const Duration(seconds: 1),
             ),
@@ -1154,8 +1167,11 @@ class _F1TicketPageState extends State<F1TicketPage> {
         ..hideCurrentSnackBar()
         ..showSnackBar(
           SnackBar(
-            content: Text('Gagal memasukkan tiket ke keranjang: $e'),
-            backgroundColor: Colors.redAccent,
+            content: Text(
+              'Gagal memasukkan tiket ke keranjang: $e',
+              style: const TextStyle(color: _white),
+            ),
+            backgroundColor: _brownSelected,
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -1166,9 +1182,9 @@ class _F1TicketPageState extends State<F1TicketPage> {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        color: const Color(0xFF190A30),
+        color: _panelAlt,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white12),
+        border: Border.all(color: _borderColor),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1177,14 +1193,17 @@ class _F1TicketPageState extends State<F1TicketPage> {
             padding: const EdgeInsets.fromLTRB(14, 10, 10, 6),
             child: Row(
               children: [
-                const Icon(Icons.map_outlined,
-                    size: 16, color: Color(0xFFC084FC)),
+                const Icon(
+                  Icons.map_outlined,
+                  size: 16,
+                  color: _whiteSoft,
+                ),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
                     'CIRCUIT MAP • ${_circuit.circuitDisplayName.toUpperCase()}',
                     style: const TextStyle(
-                      color: Colors.white,
+                      color: _white,
                       fontWeight: FontWeight.w800,
                       fontSize: 11.5,
                       letterSpacing: 0.5,
@@ -1230,19 +1249,26 @@ class _F1TicketPageState extends State<F1TicketPage> {
                     bottom: 8,
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 4),
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
                       decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.55),
+                        color: _bg.withValues(alpha: 0.8),
                         borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: _borderColor),
                       ),
                       child: const Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           _MapLegendDot(
-                              color: _f1Red, label: 'F1® Experiences'),
+                            color: _brownMarker,
+                            label: 'F1® Experiences',
+                          ),
                           SizedBox(width: 10),
                           _MapLegendDot(
-                              color: Colors.white38, label: 'Grandstand'),
+                            color: _whiteSoft,
+                            label: 'Grandstand',
+                          ),
                         ],
                       ),
                     ),
@@ -1266,11 +1292,11 @@ class _F1TicketPageState extends State<F1TicketPage> {
       child: Container(
         padding: const EdgeInsets.all(5),
         decoration: BoxDecoration(
-          color: Colors.white10,
+          color: _cardBg,
           borderRadius: BorderRadius.circular(6),
-          border: Border.all(color: Colors.white24),
+          border: Border.all(color: _borderColor),
         ),
-        child: Icon(icon, size: 15, color: Colors.white),
+        child: Icon(icon, size: 15, color: _white),
       ),
     );
   }
@@ -1289,7 +1315,7 @@ class _F1TicketPageState extends State<F1TicketPage> {
           decoration: BoxDecoration(
             color: _panelAlt,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: Colors.white12),
+            border: Border.all(color: _borderColor),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1301,7 +1327,7 @@ class _F1TicketPageState extends State<F1TicketPage> {
                     const Text(
                       'Filters',
                       style: TextStyle(
-                        color: Colors.white,
+                        color: _white,
                         fontWeight: FontWeight.w900,
                         fontSize: 15,
                       ),
@@ -1310,10 +1336,12 @@ class _F1TicketPageState extends State<F1TicketPage> {
                     OutlinedButton(
                       onPressed: _resetExperienceFilters,
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: Colors.white,
-                        side: const BorderSide(color: Colors.white38),
+                        foregroundColor: _white,
+                        side: const BorderSide(color: _borderColor),
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 4),
+                          horizontal: 12,
+                          vertical: 4,
+                        ),
                         visualDensity: VisualDensity.compact,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(20),
@@ -1322,7 +1350,9 @@ class _F1TicketPageState extends State<F1TicketPage> {
                       child: const Text(
                         'Reset All',
                         style: TextStyle(
-                            fontSize: 11.5, fontWeight: FontWeight.w600),
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ],
@@ -1334,7 +1364,7 @@ class _F1TicketPageState extends State<F1TicketPage> {
                   children: [
                     const Text(
                       'Price:',
-                      style: TextStyle(color: Colors.white70, fontSize: 11.5),
+                      style: TextStyle(color: _whiteSoft, fontSize: 11.5),
                     ),
                     const SizedBox(width: 6),
                     Flexible(
@@ -1342,7 +1372,7 @@ class _F1TicketPageState extends State<F1TicketPage> {
                         '${_idr(_expPriceRange.start.round())} – ${_idr(_expPriceRange.end.round())}',
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          color: Colors.white,
+                          color: _white,
                           fontSize: 11.5,
                           fontWeight: FontWeight.bold,
                         ),
@@ -1353,10 +1383,10 @@ class _F1TicketPageState extends State<F1TicketPage> {
               ),
               SliderTheme(
                 data: SliderTheme.of(context).copyWith(
-                  activeTrackColor: _f1Red,
-                  inactiveTrackColor: Colors.white24,
-                  thumbColor: _f1Red,
-                  overlayColor: _f1Red.withValues(alpha: 0.2),
+                  activeTrackColor: _brownAccent,
+                  inactiveTrackColor: _borderColor,
+                  thumbColor: _white,
+                  overlayColor: _brownAccent.withValues(alpha: 0.25),
                   trackHeight: 3,
                   thumbShape:
                       const RoundSliderThumbShape(enabledThumbRadius: 7),
@@ -1369,7 +1399,7 @@ class _F1TicketPageState extends State<F1TicketPage> {
                       setState(() => _expPriceRange = values),
                 ),
               ),
-              const Divider(color: Colors.white12, height: 1),
+              const Divider(color: _borderColor, height: 1),
               Row(
                 children: [
                   Expanded(
@@ -1382,10 +1412,10 @@ class _F1TicketPageState extends State<F1TicketPage> {
                         padding: const EdgeInsets.symmetric(vertical: 11),
                         decoration: BoxDecoration(
                           color: _openExpFilterTab == 'DAYS'
-                              ? Colors.white.withValues(alpha: 0.08)
+                              ? _cardBg
                               : Colors.transparent,
                           border: const Border(
-                            right: BorderSide(color: Colors.white12),
+                            right: BorderSide(color: _borderColor),
                           ),
                         ),
                         child: Row(
@@ -1393,10 +1423,8 @@ class _F1TicketPageState extends State<F1TicketPage> {
                           children: [
                             Text(
                               _expDayFilter != null ? 'DAYS (1)' : 'DAYS',
-                              style: TextStyle(
-                                color: _expDayFilter != null
-                                    ? const Color(0xFFC084FC)
-                                    : Colors.white,
+                              style: const TextStyle(
+                                color: _white,
                                 fontWeight: FontWeight.w800,
                                 fontSize: 12,
                               ),
@@ -1406,7 +1434,7 @@ class _F1TicketPageState extends State<F1TicketPage> {
                               _openExpFilterTab == 'DAYS'
                                   ? Icons.keyboard_arrow_up
                                   : Icons.keyboard_arrow_down,
-                              color: Colors.white70,
+                              color: _whiteSoft,
                               size: 18,
                             ),
                           ],
@@ -1423,7 +1451,7 @@ class _F1TicketPageState extends State<F1TicketPage> {
                       child: Container(
                         padding: const EdgeInsets.symmetric(vertical: 11),
                         color: _openExpFilterTab == 'ACCESS'
-                            ? Colors.white.withValues(alpha: 0.08)
+                            ? _cardBg
                             : Colors.transparent,
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
@@ -1432,10 +1460,8 @@ class _F1TicketPageState extends State<F1TicketPage> {
                               activeAccessCount > 0
                                   ? 'ACCESS ($activeAccessCount)'
                                   : 'ACCESS',
-                              style: TextStyle(
-                                color: activeAccessCount > 0
-                                    ? const Color(0xFFC084FC)
-                                    : Colors.white,
+                              style: const TextStyle(
+                                color: _white,
                                 fontWeight: FontWeight.w800,
                                 fontSize: 12,
                               ),
@@ -1445,7 +1471,7 @@ class _F1TicketPageState extends State<F1TicketPage> {
                               _openExpFilterTab == 'ACCESS'
                                   ? Icons.keyboard_arrow_up
                                   : Icons.keyboard_arrow_down,
-                              color: Colors.white70,
+                              color: _whiteSoft,
                               size: 18,
                             ),
                           ],
@@ -1456,7 +1482,7 @@ class _F1TicketPageState extends State<F1TicketPage> {
                 ],
               ),
               if (_openExpFilterTab == 'DAYS') ...[
-                const Divider(color: Colors.white12, height: 1),
+                const Divider(color: _borderColor, height: 1),
                 Padding(
                   padding: const EdgeInsets.all(12),
                   child: Wrap(
@@ -1468,10 +1494,17 @@ class _F1TicketPageState extends State<F1TicketPage> {
                         selected: _expDayFilter == null,
                         onSelected: (_) =>
                             setState(() => _expDayFilter = null),
-                        selectedColor: _purpleAccent,
+                        selectedColor: _brownAccent,
                         backgroundColor: _panel,
+                        side: BorderSide(
+                          color: _expDayFilter == null
+                              ? _white
+                              : _borderColor,
+                        ),
                         labelStyle: const TextStyle(
-                            color: Colors.white, fontSize: 12),
+                          color: _white,
+                          fontSize: 12,
+                        ),
                       ),
                       ..._experienceDays.map((day) {
                         final sel = _expDayFilter == day;
@@ -1481,10 +1514,15 @@ class _F1TicketPageState extends State<F1TicketPage> {
                           onSelected: (_) => setState(() {
                             _expDayFilter = sel ? null : day;
                           }),
-                          selectedColor: _purpleAccent,
+                          selectedColor: _brownAccent,
                           backgroundColor: _panel,
+                          side: BorderSide(
+                            color: sel ? _white : _borderColor,
+                          ),
                           labelStyle: const TextStyle(
-                              color: Colors.white, fontSize: 12),
+                            color: _white,
+                            fontSize: 12,
+                          ),
                         );
                       }),
                     ],
@@ -1492,7 +1530,7 @@ class _F1TicketPageState extends State<F1TicketPage> {
                 ),
               ],
               if (_openExpFilterTab == 'ACCESS') ...[
-                const Divider(color: Colors.white12, height: 1),
+                const Divider(color: _borderColor, height: 1),
                 Padding(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
@@ -1527,7 +1565,7 @@ class _F1TicketPageState extends State<F1TicketPage> {
         Text(
           '${expList.length} Options Available • ${_circuit.circuitDisplayName.toUpperCase()}',
           style: const TextStyle(
-            color: Colors.white70,
+            color: _whiteSoft,
             fontSize: 12,
             fontWeight: FontWeight.w700,
           ),
@@ -1540,12 +1578,12 @@ class _F1TicketPageState extends State<F1TicketPage> {
             decoration: BoxDecoration(
               color: _panel,
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: Colors.white12),
+              border: Border.all(color: _borderColor),
             ),
             child: const Text(
               'Tidak ada paket F1® Experiences yang sesuai filter.',
               textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.white70, fontSize: 12.5),
+              style: TextStyle(color: _whiteSoft, fontSize: 12.5),
             ),
           )
         else
@@ -1562,10 +1600,8 @@ class _F1TicketPageState extends State<F1TicketPage> {
                 color: _panel,
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
-                  color: isCompared
-                      ? _purpleAccent
-                      : (count > 0 ? const Color(0xFF4ADE80) : Colors.white12),
-                  width: isCompared ? 1.5 : 1,
+                  color: isCompared || count > 0 ? _white : _borderColor,
+                  width: isCompared || count > 0 ? 1.5 : 1,
                 ),
               ),
               child: Column(
@@ -1581,7 +1617,7 @@ class _F1TicketPageState extends State<F1TicketPage> {
                             Text(
                               v.name,
                               style: const TextStyle(
-                                color: Colors.white,
+                                color: _white,
                                 fontWeight: FontWeight.w800,
                                 fontSize: 14.5,
                               ),
@@ -1590,7 +1626,7 @@ class _F1TicketPageState extends State<F1TicketPage> {
                             Text(
                               v.daysLabel.toUpperCase(),
                               style: const TextStyle(
-                                color: Colors.white60,
+                                color: _whiteMuted,
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -1603,7 +1639,9 @@ class _F1TicketPageState extends State<F1TicketPage> {
                         onTap: () => _toggleCompareVariant(v),
                         child: Padding(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 4, vertical: 2),
+                            horizontal: 4,
+                            vertical: 2,
+                          ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
@@ -1612,13 +1650,13 @@ class _F1TicketPageState extends State<F1TicketPage> {
                                     ? Icons.radio_button_checked
                                     : Icons.radio_button_unchecked,
                                 size: 17,
-                                color: isCompared ? _f1Red : Colors.white54,
+                                color: isCompared ? _white : _whiteMuted,
                               ),
                               const SizedBox(width: 5),
                               const Text(
                                 'Compare Package',
                                 style: TextStyle(
-                                  color: Colors.white,
+                                  color: _white,
                                   fontSize: 11.5,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -1632,7 +1670,7 @@ class _F1TicketPageState extends State<F1TicketPage> {
                   const SizedBox(height: 6),
                   Text(
                     v.note,
-                    style: const TextStyle(color: Colors.white60, fontSize: 11.5),
+                    style: const TextStyle(color: _whiteMuted, fontSize: 11.5),
                   ),
                   const SizedBox(height: 8),
                   InkWell(
@@ -1640,11 +1678,11 @@ class _F1TicketPageState extends State<F1TicketPage> {
                     child: const Text(
                       "What's Included?",
                       style: TextStyle(
-                        color: Color(0xFFC084FC),
+                        color: _whiteSoft,
                         fontSize: 11.5,
                         fontWeight: FontWeight.w700,
                         decoration: TextDecoration.underline,
-                        decorationColor: Color(0xFFC084FC),
+                        decorationColor: _whiteSoft,
                       ),
                     ),
                   ),
@@ -1654,7 +1692,7 @@ class _F1TicketPageState extends State<F1TicketPage> {
                       Text(
                         _idr(price),
                         style: const TextStyle(
-                          color: Color(0xFF6EE7B7),
+                          color: _white,
                           fontWeight: FontWeight.w800,
                           fontSize: 13.5,
                         ),
@@ -1663,15 +1701,17 @@ class _F1TicketPageState extends State<F1TicketPage> {
                       if (v.soldOut)
                         Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 6),
+                            horizontal: 10,
+                            vertical: 6,
+                          ),
                           decoration: BoxDecoration(
-                            color: Colors.white12,
+                            color: _cardBg,
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: const Text(
                             'SOLD OUT',
                             style: TextStyle(
-                              color: Colors.white54,
+                              color: _whiteMuted,
                               fontSize: 11,
                               fontWeight: FontWeight.bold,
                             ),
@@ -1684,8 +1724,7 @@ class _F1TicketPageState extends State<F1TicketPage> {
                             _QtyCircleBtn(
                               icon: Icons.remove,
                               onTap: count > 0
-                                  ? () =>
-                                      _changeQty(v, -1, zoneId: zoneId)
+                                  ? () => _changeQty(v, -1, zoneId: zoneId)
                                   : null,
                             ),
                             SizedBox(
@@ -1694,7 +1733,7 @@ class _F1TicketPageState extends State<F1TicketPage> {
                                 '$count',
                                 textAlign: TextAlign.center,
                                 style: const TextStyle(
-                                  color: Colors.white,
+                                  color: _white,
                                   fontWeight: FontWeight.bold,
                                   fontSize: 15,
                                 ),
@@ -1702,9 +1741,8 @@ class _F1TicketPageState extends State<F1TicketPage> {
                             ),
                             _QtyCircleBtn(
                               icon: Icons.add,
-                              filledGreen: true,
-                              onTap: () =>
-                                  _changeQty(v, 1, zoneId: zoneId),
+                              filledBrown: true,
+                              onTap: () => _changeQty(v, 1, zoneId: zoneId),
                             ),
                           ],
                         ),
@@ -1729,7 +1767,7 @@ class _F1TicketPageState extends State<F1TicketPage> {
           child: Text(
             label,
             style: const TextStyle(
-              color: Colors.white,
+              color: _white,
               fontSize: 12.5,
               fontWeight: FontWeight.w600,
             ),
@@ -1738,10 +1776,10 @@ class _F1TicketPageState extends State<F1TicketPage> {
         Switch(
           value: value,
           onChanged: onChanged,
-          activeThumbColor: Colors.white,
-          activeTrackColor: _f1Red,
-          inactiveThumbColor: Colors.white70,
-          inactiveTrackColor: Colors.white24,
+          activeThumbColor: _white,
+          activeTrackColor: _brownAccent,
+          inactiveThumbColor: _whiteSoft,
+          inactiveTrackColor: _cardBg,
         ),
       ],
     );
@@ -1756,8 +1794,8 @@ class _F1TicketPageState extends State<F1TicketPage> {
     return Scaffold(
       backgroundColor: _bg,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF1A0736),
-        foregroundColor: Colors.white,
+        backgroundColor: _appBarBg,
+        foregroundColor: _white,
         title: const Text(
           'Formula 1® Tickets',
           style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
@@ -1784,7 +1822,7 @@ class _F1TicketPageState extends State<F1TicketPage> {
           Text(
             _circuit.gpTitle,
             style: const TextStyle(
-              color: Colors.white,
+              color: _white,
               fontSize: 20,
               fontWeight: FontWeight.w800,
             ),
@@ -1792,14 +1830,13 @@ class _F1TicketPageState extends State<F1TicketPage> {
           const SizedBox(height: 4),
           Text(
             '${_circuit.dateLabel} • ${_circuit.locationLabel}',
-            style: const TextStyle(color: Colors.white60, fontSize: 12.5),
+            style: const TextStyle(color: _whiteMuted, fontSize: 12.5),
           ),
           const SizedBox(height: 16),
-
           const Text(
             'SIRKUIT FORMULA 1',
             style: TextStyle(
-              color: Colors.white70,
+              color: _whiteSoft,
               fontSize: 11,
               fontWeight: FontWeight.bold,
               letterSpacing: 0.6,
@@ -1809,19 +1846,19 @@ class _F1TicketPageState extends State<F1TicketPage> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
-              color: _green,
+              color: _brownAccent,
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: Colors.white),
+              border: Border.all(color: _white),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.check, color: Colors.white, size: 15),
+                const Icon(Icons.check, color: _white, size: 15),
                 const SizedBox(width: 6),
                 Text(
                   _circuit.circuitDisplayName,
                   style: const TextStyle(
-                    color: Colors.white,
+                    color: _white,
                     fontWeight: FontWeight.w700,
                     fontSize: 12.5,
                   ),
@@ -1830,11 +1867,10 @@ class _F1TicketPageState extends State<F1TicketPage> {
             ),
           ),
           const SizedBox(height: 18),
-
           const Text(
             '1. PILIH JENIS TIKET',
             style: TextStyle(
-              color: Colors.white70,
+              color: _whiteSoft,
               fontSize: 11,
               fontWeight: FontWeight.bold,
               letterSpacing: 0.6,
@@ -1863,12 +1899,11 @@ class _F1TicketPageState extends State<F1TicketPage> {
             ],
           ),
           const SizedBox(height: 18),
-
           if (_ticketType == 'ga_grandstand') ...[
             Text(
               '2. PILIH ZONA SIRKUIT (${_circuit.circuitDisplayName.toUpperCase()})',
               style: const TextStyle(
-                color: Colors.white70,
+                color: _whiteSoft,
                 fontSize: 11,
                 fontWeight: FontWeight.bold,
                 letterSpacing: 0.6,
@@ -1886,25 +1921,27 @@ class _F1TicketPageState extends State<F1TicketPage> {
                   onTap: () => setState(() => _zoneIdx = i),
                   child: Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 14, vertical: 9),
+                      horizontal: 14,
+                      vertical: 9,
+                    ),
                     decoration: BoxDecoration(
-                      color: selected ? _green : _panel,
+                      color: selected ? _brownAccent : _panel,
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(
-                        color: selected ? Colors.white : Colors.white24,
+                        color: selected ? _white : _borderColor,
                       ),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         if (selected) ...[
-                          const Icon(Icons.check, color: Colors.white, size: 15),
+                          const Icon(Icons.check, color: _white, size: 15),
                           const SizedBox(width: 6),
                         ],
                         Text(
                           z.label,
                           style: const TextStyle(
-                            color: Colors.white,
+                            color: _white,
                             fontWeight: FontWeight.w700,
                             fontSize: 12.5,
                           ),
@@ -1917,11 +1954,10 @@ class _F1TicketPageState extends State<F1TicketPage> {
             ),
             const SizedBox(height: 18),
           ],
-
           const Text(
             '3. PILIH DURASI PASS (NO BOOKING FEES)',
             style: TextStyle(
-              color: Colors.white70,
+              color: _whiteSoft,
               fontSize: 11,
               fontWeight: FontWeight.bold,
               letterSpacing: 0.6,
@@ -1962,14 +1998,13 @@ class _F1TicketPageState extends State<F1TicketPage> {
             ],
           ),
           const SizedBox(height: 18),
-
           if (_ticketType == 'experiences')
             _buildExperiencesSection()
           else ...[
             Text(
               'VARIAN • ${activeZone.label.toUpperCase()} (${_circuit.circuitDisplayName.toUpperCase()})',
               style: const TextStyle(
-                color: Colors.white,
+                color: _white,
                 fontSize: 12,
                 fontWeight: FontWeight.w800,
                 letterSpacing: 0.5,
@@ -1978,7 +2013,7 @@ class _F1TicketPageState extends State<F1TicketPage> {
             const SizedBox(height: 4),
             Text(
               activeZone.description,
-              style: const TextStyle(color: Colors.white54, fontSize: 11.5),
+              style: const TextStyle(color: _whiteMuted, fontSize: 11.5),
             ),
             const SizedBox(height: 10),
             ...activeZone.variants.map((v) {
@@ -1991,8 +2026,7 @@ class _F1TicketPageState extends State<F1TicketPage> {
                   color: _panel,
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(
-                    color:
-                        count > 0 ? const Color(0xFF4ADE80) : Colors.white12,
+                    color: count > 0 ? _white : _borderColor,
                   ),
                 ),
                 child: Row(
@@ -2004,7 +2038,7 @@ class _F1TicketPageState extends State<F1TicketPage> {
                           Text(
                             v.name,
                             style: const TextStyle(
-                              color: Colors.white,
+                              color: _white,
                               fontWeight: FontWeight.w800,
                               fontSize: 14.5,
                             ),
@@ -2013,7 +2047,7 @@ class _F1TicketPageState extends State<F1TicketPage> {
                           Text(
                             v.note,
                             style: const TextStyle(
-                              color: Colors.white60,
+                              color: _whiteMuted,
                               fontSize: 11.5,
                             ),
                           ),
@@ -2021,7 +2055,7 @@ class _F1TicketPageState extends State<F1TicketPage> {
                           Text(
                             _idr(price),
                             style: const TextStyle(
-                              color: Color(0xFF6EE7B7),
+                              color: _white,
                               fontWeight: FontWeight.w800,
                               fontSize: 13.5,
                             ),
@@ -2033,15 +2067,17 @@ class _F1TicketPageState extends State<F1TicketPage> {
                     if (v.soldOut)
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 6),
+                          horizontal: 10,
+                          vertical: 6,
+                        ),
                         decoration: BoxDecoration(
-                          color: Colors.white12,
+                          color: _cardBg,
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: const Text(
                           'SOLD OUT',
                           style: TextStyle(
-                            color: Colors.white54,
+                            color: _whiteMuted,
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
                           ),
@@ -2061,7 +2097,7 @@ class _F1TicketPageState extends State<F1TicketPage> {
                               '$count',
                               textAlign: TextAlign.center,
                               style: const TextStyle(
-                                color: Colors.white,
+                                color: _white,
                                 fontWeight: FontWeight.bold,
                                 fontSize: 15,
                               ),
@@ -2069,7 +2105,7 @@ class _F1TicketPageState extends State<F1TicketPage> {
                           ),
                           _QtyCircleBtn(
                             icon: Icons.add,
-                            filledGreen: true,
+                            filledBrown: true,
                             onTap: () => _changeQty(v, 1),
                           ),
                         ],
@@ -2083,8 +2119,8 @@ class _F1TicketPageState extends State<F1TicketPage> {
       ),
       bottomNavigationBar: Container(
         decoration: const BoxDecoration(
-          color: Color(0xFF1A0736),
-          border: Border(top: BorderSide(color: Colors.white12)),
+          color: _appBarBg,
+          border: Border(top: BorderSide(color: _borderColor)),
         ),
         child: SafeArea(
           child: Column(
@@ -2095,8 +2131,8 @@ class _F1TicketPageState extends State<F1TicketPage> {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   decoration: const BoxDecoration(
-                    color: Color(0xFF28104E),
-                    border: Border(bottom: BorderSide(color: Colors.white12)),
+                    color: _cardBg,
+                    border: Border(bottom: BorderSide(color: _borderColor)),
                   ),
                   child: Row(
                     children: [
@@ -2106,7 +2142,7 @@ class _F1TicketPageState extends State<F1TicketPage> {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                            color: Colors.white,
+                            color: _white,
                             fontWeight: FontWeight.w600,
                             fontSize: 12,
                           ),
@@ -2116,20 +2152,21 @@ class _F1TicketPageState extends State<F1TicketPage> {
                         onPressed: () => setState(_compareKeys.clear),
                         child: const Text(
                           'Reset',
-                          style:
-                              TextStyle(color: Colors.white70, fontSize: 11.5),
+                          style: TextStyle(color: _whiteSoft, fontSize: 11.5),
                         ),
                       ),
                       ElevatedButton(
                         onPressed:
                             _compareKeys.length >= 2 ? _openCompareSheet : null,
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: _tealAccent,
-                          foregroundColor: Colors.white,
-                          disabledBackgroundColor: Colors.white12,
-                          disabledForegroundColor: Colors.white38,
+                          backgroundColor: _brownAccent,
+                          foregroundColor: _white,
+                          disabledBackgroundColor: _panel,
+                          disabledForegroundColor: _whiteMuted,
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 7),
+                            horizontal: 12,
+                            vertical: 7,
+                          ),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(10),
                           ),
@@ -2160,12 +2197,14 @@ class _F1TicketPageState extends State<F1TicketPage> {
                         Text(
                           '$_totalTickets tiket dipilih',
                           style: const TextStyle(
-                              color: Colors.white70, fontSize: 12),
+                            color: _whiteSoft,
+                            fontSize: 12,
+                          ),
                         ),
                         Text(
                           _idr(_totalPrice),
                           style: const TextStyle(
-                            color: Colors.white,
+                            color: _white,
                             fontWeight: FontWeight.w800,
                             fontSize: 16.5,
                           ),
@@ -2177,11 +2216,14 @@ class _F1TicketPageState extends State<F1TicketPage> {
                           ? null
                           : _addToCart,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: _green,
-                        disabledBackgroundColor: Colors.white12,
-                        foregroundColor: Colors.white,
+                        backgroundColor: _brownAccent,
+                        disabledBackgroundColor: _cardBg,
+                        foregroundColor: _white,
+                        disabledForegroundColor: _whiteMuted,
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 18, vertical: 11),
+                          horizontal: 18,
+                          vertical: 11,
+                        ),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(10),
                         ),
@@ -2192,7 +2234,7 @@ class _F1TicketPageState extends State<F1TicketPage> {
                               height: 18,
                               child: CircularProgressIndicator(
                                 strokeWidth: 2,
-                                color: Colors.white,
+                                color: _white,
                               ),
                             )
                           : const Text(
@@ -2289,11 +2331,11 @@ class _ComparePackagesSheetBodyState extends State<_ComparePackagesSheetBody> {
       message: tooltip,
       child: Material(
         color: enabled
-            ? const Color(0xFF2B0E4E).withValues(alpha: 0.95)
-            : const Color(0xFF1B0836).withValues(alpha: 0.55),
+            ? _cardBg.withValues(alpha: 0.95)
+            : _panelAlt.withValues(alpha: 0.65),
         shape: CircleBorder(
           side: BorderSide(
-            color: enabled ? _purpleAccent : Colors.white12,
+            color: enabled ? _white : _borderColor,
           ),
         ),
         elevation: enabled ? 4 : 0,
@@ -2305,7 +2347,7 @@ class _ComparePackagesSheetBodyState extends State<_ComparePackagesSheetBody> {
             height: 38,
             child: Icon(
               icon,
-              color: enabled ? Colors.white : Colors.white30,
+              color: enabled ? _white : _whiteMuted,
               size: 20,
             ),
           ),
@@ -2335,7 +2377,7 @@ class _ComparePackagesSheetBodyState extends State<_ComparePackagesSheetBody> {
                         const Text(
                           'COMPARE F1® EXPERIENCES PACKAGES',
                           style: TextStyle(
-                            color: Colors.white,
+                            color: _white,
                             fontWeight: FontWeight.w900,
                             fontSize: 14.5,
                           ),
@@ -2343,7 +2385,7 @@ class _ComparePackagesSheetBodyState extends State<_ComparePackagesSheetBody> {
                         Text(
                           '${widget.circuitName} • $durLabel',
                           style: const TextStyle(
-                            color: Colors.white70,
+                            color: _whiteSoft,
                             fontSize: 12,
                           ),
                         ),
@@ -2352,11 +2394,11 @@ class _ComparePackagesSheetBodyState extends State<_ComparePackagesSheetBody> {
                   ),
                   IconButton(
                     onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.close, color: Colors.white),
+                    icon: const Icon(Icons.close, color: _white),
                   ),
                 ],
               ),
-              const Divider(color: Colors.white12, height: 14),
+              const Divider(color: _borderColor, height: 14),
               Expanded(
                 child: Stack(
                   alignment: Alignment.center,
@@ -2383,7 +2425,7 @@ class _ComparePackagesSheetBodyState extends State<_ComparePackagesSheetBody> {
                               decoration: BoxDecoration(
                                 color: _panel,
                                 borderRadius: BorderRadius.circular(14),
-                                border: Border.all(color: Colors.white12),
+                                border: Border.all(color: _borderColor),
                               ),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -2391,7 +2433,7 @@ class _ComparePackagesSheetBodyState extends State<_ComparePackagesSheetBody> {
                                   Text(
                                     v.name,
                                     style: const TextStyle(
-                                      color: Colors.white,
+                                      color: _white,
                                       fontWeight: FontWeight.w800,
                                       fontSize: 14.5,
                                     ),
@@ -2400,16 +2442,16 @@ class _ComparePackagesSheetBodyState extends State<_ComparePackagesSheetBody> {
                                   Text(
                                     _idr(price),
                                     style: const TextStyle(
-                                      color: Color(0xFF6EE7B7),
+                                      color: _white,
                                       fontWeight: FontWeight.w900,
                                       fontSize: 14.5,
                                     ),
                                   ),
-                                  const Divider(color: Colors.white12, height: 16),
+                                  const Divider(color: _borderColor, height: 16),
                                   const Text(
                                     'DAYS',
                                     style: TextStyle(
-                                      color: Color(0xFFC084FC),
+                                      color: _whiteMuted,
                                       fontSize: 10,
                                       fontWeight: FontWeight.w800,
                                     ),
@@ -2418,7 +2460,7 @@ class _ComparePackagesSheetBodyState extends State<_ComparePackagesSheetBody> {
                                   Text(
                                     v.daysLabel,
                                     style: const TextStyle(
-                                      color: Colors.white,
+                                      color: _white,
                                       fontSize: 12,
                                     ),
                                   ),
@@ -2426,7 +2468,7 @@ class _ComparePackagesSheetBodyState extends State<_ComparePackagesSheetBody> {
                                   const Text(
                                     'ACCESS',
                                     style: TextStyle(
-                                      color: Color(0xFFC084FC),
+                                      color: _whiteMuted,
                                       fontSize: 10,
                                       fontWeight: FontWeight.w800,
                                     ),
@@ -2435,7 +2477,7 @@ class _ComparePackagesSheetBodyState extends State<_ComparePackagesSheetBody> {
                                   Text(
                                     v.accessTags.join(' • '),
                                     style: const TextStyle(
-                                      color: Colors.white,
+                                      color: _white,
                                       fontSize: 12,
                                     ),
                                   ),
@@ -2443,7 +2485,7 @@ class _ComparePackagesSheetBodyState extends State<_ComparePackagesSheetBody> {
                                   const Text(
                                     "WHAT'S INCLUDED",
                                     style: TextStyle(
-                                      color: Color(0xFFC084FC),
+                                      color: _whiteMuted,
                                       fontSize: 10,
                                       fontWeight: FontWeight.w800,
                                     ),
@@ -2455,7 +2497,7 @@ class _ComparePackagesSheetBodyState extends State<_ComparePackagesSheetBody> {
                                       child: Text(
                                         '• $line',
                                         style: const TextStyle(
-                                          color: Colors.white70,
+                                          color: _whiteSoft,
                                           fontSize: 11.5,
                                         ),
                                       ),
@@ -2469,10 +2511,13 @@ class _ComparePackagesSheetBodyState extends State<_ComparePackagesSheetBody> {
                                           ? null
                                           : () => widget.onSelectPackage(v),
                                       style: ElevatedButton.styleFrom(
-                                        backgroundColor: _tealAccent,
-                                        foregroundColor: Colors.white,
+                                        backgroundColor: _brownAccent,
+                                        foregroundColor: _white,
+                                        disabledBackgroundColor: _cardBg,
+                                        disabledForegroundColor: _whiteMuted,
                                         padding: const EdgeInsets.symmetric(
-                                            vertical: 10),
+                                          vertical: 10,
+                                        ),
                                         shape: RoundedRectangleBorder(
                                           borderRadius:
                                               BorderRadius.circular(10),
@@ -2548,7 +2593,7 @@ class _MapLegendDot extends StatelessWidget {
         Text(
           label,
           style: const TextStyle(
-            color: Colors.white70,
+            color: _whiteSoft,
             fontSize: 10.5,
             fontWeight: FontWeight.w600,
           ),
@@ -2564,7 +2609,7 @@ class _F1TrackMapPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final dotPaint = Paint()..color = Colors.white.withValues(alpha: 0.06);
+    final dotPaint = Paint()..color = _white.withValues(alpha: 0.08);
     for (double x = 12; x < size.width; x += 14) {
       for (double y = 12; y < size.height; y += 14) {
         canvas.drawCircle(Offset(x, y), 1.0, dotPaint);
@@ -2575,21 +2620,21 @@ class _F1TrackMapPainter extends CustomPainter {
     final h = size.height;
 
     final trackOuter = Paint()
-      ..color = Colors.white70
+      ..color = _white
       ..style = PaintingStyle.stroke
       ..strokeWidth = 6.0
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
 
     final trackInner = Paint()
-      ..color = const Color(0xFF190A30)
+      ..color = _panelAlt
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.6
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
 
-    final expBlockPaint = Paint()..color = _f1Red;
-    final stdBlockPaint = Paint()..color = Colors.white38;
+    final expBlockPaint = Paint()..color = _brownMarker;
+    final stdBlockPaint = Paint()..color = _whiteMuted;
 
     final path = Path();
 
@@ -2686,10 +2731,10 @@ class _TypeCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: selected ? _green : _panel,
+          color: selected ? _brownAccent : _panel,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: selected ? Colors.white : Colors.white12,
+            color: selected ? _white : _borderColor,
             width: selected ? 1.5 : 1,
           ),
         ),
@@ -2703,21 +2748,24 @@ class _TypeCard extends StatelessWidget {
                   child: Text(
                     title,
                     style: const TextStyle(
-                      color: Colors.white,
+                      color: _white,
                       fontWeight: FontWeight.w800,
                       fontSize: 14,
                     ),
                   ),
                 ),
                 if (selected)
-                  const Icon(Icons.check_circle_outline,
-                      color: Colors.white, size: 18),
+                  const Icon(
+                    Icons.check_circle_outline,
+                    color: _white,
+                    size: 18,
+                  ),
               ],
             ),
             const SizedBox(height: 10),
             Text(
               subtitle,
-              style: const TextStyle(color: Colors.white70, fontSize: 11.5),
+              style: const TextStyle(color: _whiteSoft, fontSize: 11.5),
             ),
           ],
         ),
@@ -2745,23 +2793,23 @@ class _DurationPill extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 11),
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: selected ? _green : _panel,
+          color: selected ? _brownAccent : _panel,
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
-            color: selected ? Colors.white : Colors.white12,
+            color: selected ? _white : _borderColor,
           ),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             if (selected) ...[
-              const Icon(Icons.check, color: Colors.white, size: 16),
+              const Icon(Icons.check, color: _white, size: 16),
               const SizedBox(width: 6),
             ],
             Text(
               label,
               style: const TextStyle(
-                color: Colors.white,
+                color: _white,
                 fontWeight: FontWeight.w700,
                 fontSize: 13,
               ),
@@ -2776,12 +2824,12 @@ class _DurationPill extends StatelessWidget {
 class _QtyCircleBtn extends StatelessWidget {
   final IconData icon;
   final VoidCallback? onTap;
-  final bool filledGreen;
+  final bool filledBrown;
 
   const _QtyCircleBtn({
     required this.icon,
     required this.onTap,
-    this.filledGreen = false,
+    this.filledBrown = false,
   });
 
   @override
@@ -2793,16 +2841,16 @@ class _QtyCircleBtn extends StatelessWidget {
         width: 30,
         height: 30,
         decoration: BoxDecoration(
-          color: filledGreen && enabled ? _green : Colors.white10,
+          color: filledBrown && enabled ? _brownAccent : _cardBg,
           shape: BoxShape.circle,
           border: Border.all(
-            color: filledGreen && enabled ? Colors.white : Colors.white24,
+            color: filledBrown && enabled ? _white : _borderColor,
           ),
         ),
         child: Icon(
           icon,
           size: 16,
-          color: enabled ? Colors.white : Colors.white30,
+          color: enabled ? _white : _whiteMuted,
         ),
       ),
     );

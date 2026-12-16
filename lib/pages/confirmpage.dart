@@ -5,6 +5,15 @@ import '../services/ticket/qr_ticket.dart';
 import 'homepage.dart';
 import 'profile_page.dart';
 
+const _confirmDarkBrown = Color(0xFF160E0A);
+const _confirmBarBrown = Color(0xFF241710);
+const _confirmBannerBrown = Color(0xFF332117);
+const _confirmBorderBrown = Color(0xFF5C4030);
+const _confirmBrownBtn = Color(0xFF9C6644);
+const _confirmWhite = Color(0xFFFFFFFF);
+const _confirmWhiteSoft = Color(0xFFF5ECE3);
+const _confirmWhiteMuted = Color(0xFFD6C5B5);
+
 class ConfirmPage extends StatelessWidget {
   final List<PasslyIssuedTicket> issuedTickets;
   final String recipientEmail;
@@ -37,10 +46,10 @@ class ConfirmPage extends StatelessWidget {
         : (PasslyApiService.instance.currentUser?.email ?? 'user@passly.id');
 
     return Scaffold(
-      backgroundColor: const Color(0xFF120826),
+      backgroundColor: _confirmDarkBrown,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF1D0D3B),
-        foregroundColor: Colors.white,
+        backgroundColor: _confirmBarBrown,
+        foregroundColor: _confirmWhite,
         automaticallyImplyLeading: false,
         title: const Text(
           'Passly • E-Ticket Confirmed',
@@ -53,24 +62,26 @@ class ConfirmPage extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: const Color(0xFF122820),
+              color: _confirmBannerBrown,
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(
-                color: const Color(0xFF34D399).withValues(alpha: 0.5),
-              ),
+              border: Border.all(color: _confirmBorderBrown),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Row(
                   children: [
-                    Icon(Icons.verified, color: Color(0xFF34D399), size: 22),
+                    Icon(
+                      Icons.verified,
+                      color: _confirmWhite,
+                      size: 22,
+                    ),
                     SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         'Pembayaran Berhasil & Tiket Terverifikasi',
                         style: TextStyle(
-                          color: Colors.white,
+                          color: _confirmWhite,
                           fontWeight: FontWeight.bold,
                           fontSize: 15,
                         ),
@@ -81,7 +92,10 @@ class ConfirmPage extends StatelessWidget {
                 const SizedBox(height: 8),
                 Text(
                   'E-ticket beserta QR penukaran telah diverifikasi dan dikirim ke $displayEmail.',
-                  style: const TextStyle(color: Colors.white70, fontSize: 12.5),
+                  style: const TextStyle(
+                    color: _confirmWhiteSoft,
+                    fontSize: 12.5,
+                  ),
                 ),
                 const SizedBox(height: 10),
                 Row(
@@ -89,13 +103,15 @@ class ConfirmPage extends StatelessWidget {
                   children: [
                     Text(
                       'Metode: $paymentMethod',
-                      style:
-                          const TextStyle(color: Colors.white60, fontSize: 12),
+                      style: const TextStyle(
+                        color: _confirmWhiteMuted,
+                        fontSize: 12,
+                      ),
                     ),
                     Text(
                       _formatIdr(_grandTotalIdr),
                       style: const TextStyle(
-                        color: Color(0xFF6EE7B7),
+                        color: _confirmWhite,
                         fontWeight: FontWeight.bold,
                         fontSize: 13.5,
                       ),
@@ -109,7 +125,7 @@ class ConfirmPage extends StatelessWidget {
           const Text(
             'QR CODE TIKET ANDA',
             style: TextStyle(
-              color: Colors.white70,
+              color: _confirmWhiteSoft,
               fontSize: 12,
               fontWeight: FontWeight.w800,
             ),
@@ -127,8 +143,8 @@ class ConfirmPage extends StatelessWidget {
             icon: const Icon(Icons.qr_code_2),
             label: const Text('Lihat Semua QR Tiket di Profile'),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF7C3AED),
-              foregroundColor: Colors.white,
+              backgroundColor: _confirmBrownBtn,
+              foregroundColor: _confirmWhite,
               padding: const EdgeInsets.symmetric(vertical: 14),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
@@ -147,8 +163,8 @@ class ConfirmPage extends StatelessWidget {
             icon: const Icon(Icons.home_outlined),
             label: const Text('Kembali ke Beranda'),
             style: OutlinedButton.styleFrom(
-              foregroundColor: Colors.white,
-              side: const BorderSide(color: Colors.white24),
+              foregroundColor: _confirmWhite,
+              side: const BorderSide(color: _confirmBorderBrown),
               padding: const EdgeInsets.symmetric(vertical: 13),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),

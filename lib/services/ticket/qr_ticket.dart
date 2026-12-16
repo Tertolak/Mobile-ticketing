@@ -8,6 +8,15 @@ enum PasslyQrTheme {
   entertainment,
 }
 
+const _cardBg = Color(0xFF2B1C14);
+const _surfaceBrown = Color(0xFF3A261B);
+const _borderBrown = Color(0xFF52392B);
+const _accentBrown = Color(0xFF7F5539);
+const _white = Color(0xFFFFFFFF);
+const _whiteSoft = Color(0xFFF5ECE3);
+const _whiteMuted = Color(0xFFCBB8A6);
+const _qrDark = Color(0xFF241710);
+
 class PasslyQrTicketCard extends StatelessWidget {
   final PasslyIssuedTicket ticket;
 
@@ -106,10 +115,10 @@ class PasslyQrTicketCard extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
-        color: const Color(0xFF181A24),
+        color: _cardBg,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: colors.first.withValues(alpha: 0.6),
+          color: colors.first.withValues(alpha: 0.7),
           width: 1.5,
         ),
       ),
@@ -133,7 +142,7 @@ class PasslyQrTicketCard extends StatelessWidget {
                 Text(
                   _badgeText,
                   style: const TextStyle(
-                    color: Colors.white,
+                    color: _white,
                     fontSize: 11,
                     fontWeight: FontWeight.w900,
                   ),
@@ -141,7 +150,7 @@ class PasslyQrTicketCard extends StatelessWidget {
                 Text(
                   'x${ticket.quantity} PASS',
                   style: const TextStyle(
-                    color: Colors.white,
+                    color: _white,
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
                   ),
@@ -157,7 +166,7 @@ class PasslyQrTicketCard extends StatelessWidget {
                   ticket.eventTitle,
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                    color: Colors.white,
+                    color: _white,
                     fontSize: 17,
                     fontWeight: FontWeight.bold,
                   ),
@@ -167,7 +176,7 @@ class PasslyQrTicketCard extends StatelessWidget {
                   ticket.packageName,
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                    color: Color(0xFF6EE7B7),
+                    color: _whiteSoft,
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
                   ),
@@ -175,7 +184,7 @@ class PasslyQrTicketCard extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   '${ticket.scheduleLabel} • ${_formatIdr(ticket.totalPaidIdr)}',
-                  style: const TextStyle(color: Colors.white60, fontSize: 12),
+                  style: const TextStyle(color: _whiteMuted, fontSize: 12),
                 ),
                 const SizedBox(height: 16),
                 Container(
@@ -191,7 +200,7 @@ class PasslyQrTicketCard extends StatelessWidget {
                   child: Container(
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: _white,
                       borderRadius: BorderRadius.circular(13),
                     ),
                     child: CustomPaint(
@@ -207,7 +216,7 @@ class PasslyQrTicketCard extends StatelessWidget {
                 Text(
                   'QR CODE: ${ticket.bookingCode}',
                   style: const TextStyle(
-                    color: Colors.white,
+                    color: _white,
                     fontFamily: 'monospace',
                     fontWeight: FontWeight.bold,
                     fontSize: 13,
@@ -217,7 +226,7 @@ class PasslyQrTicketCard extends StatelessWidget {
                 Text(
                   'Terverifikasi & dikirim ke ${ticket.recipientEmail}',
                   style: const TextStyle(
-                    color: Color(0xFF6EE7B7),
+                    color: _whiteSoft,
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
                   ),
@@ -227,9 +236,9 @@ class PasslyQrTicketCard extends StatelessWidget {
                   width: double.infinity,
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.04),
+                    color: _surfaceBrown,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.white10),
+                    border: Border.all(color: _borderBrown),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -237,9 +246,9 @@ class PasslyQrTicketCard extends StatelessWidget {
                       const Text(
                         'FASILITAS TIKET',
                         style: TextStyle(
-                          color: Colors.white70,
+                          color: _accentBrown,
                           fontSize: 10,
-                          fontWeight: FontWeight.bold,
+                          fontWeight: FontWeight.w800,
                         ),
                       ),
                       const SizedBox(height: 6),
@@ -247,7 +256,9 @@ class PasslyQrTicketCard extends StatelessWidget {
                         (perk) => Text(
                           '• $perk',
                           style: const TextStyle(
-                              color: Colors.white70, fontSize: 12),
+                            color: _whiteSoft,
+                            fontSize: 12,
+                          ),
                         ),
                       ),
                     ],
@@ -268,7 +279,7 @@ class _DeterministicQrPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()..color = const Color(0xFF111827);
+    final paint = Paint()..color = _qrDark;
     const grid = 21;
     final cell = size.width / grid;
 
@@ -280,7 +291,7 @@ class _DeterministicQrPainter extends CustomPainter {
       canvas.drawRect(
         Rect.fromLTWH(
             (startX + 1) * cell, (startY + 1) * cell, 5 * cell, 5 * cell),
-        Paint()..color = Colors.white,
+        Paint()..color = _white,
       );
       canvas.drawRect(
         Rect.fromLTWH(

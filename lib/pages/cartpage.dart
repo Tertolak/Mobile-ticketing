@@ -48,9 +48,9 @@ class _CartPageState extends State<CartPage> {
     final totalPrice = api.totalCartPriceIdr;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF120826),
+      backgroundColor: Colors.brown,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF1D0D3B),
+        backgroundColor: Colors.brown,
         foregroundColor: Colors.white,
         title: const Text(
           'Passly • Ticket Cart',
@@ -62,7 +62,7 @@ class _CartPageState extends State<CartPage> {
               onPressed: _clearAll,
               child: const Text(
                 'Clear',
-                style: TextStyle(color: Color(0xFFFCA5A5)),
+                style: TextStyle(color: Colors.white),
               ),
             ),
         ],
@@ -103,7 +103,7 @@ class _CartPageState extends State<CartPage> {
                         );
                       },
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF7C3AED),
+                        backgroundColor: Colors.brown,
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(
                           horizontal: 22,
@@ -125,7 +125,7 @@ class _CartPageState extends State<CartPage> {
                   margin: const EdgeInsets.only(bottom: 12),
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF211042),
+                    color: Colors.brown,
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(color: Colors.white12),
                   ),
@@ -142,7 +142,7 @@ class _CartPageState extends State<CartPage> {
                                 Text(
                                   '${item.categoryLabel} • ${item.subCategoryLabel}',
                                   style: const TextStyle(
-                                    color: Color(0xFFC4B5FD),
+                                    color: Colors.white,
                                     fontSize: 11,
                                     fontWeight: FontWeight.bold,
                                   ),
@@ -209,7 +209,7 @@ class _CartPageState extends State<CartPage> {
                           Text(
                             _formatIdr(item.subtotalIdr),
                             style: const TextStyle(
-                              color: Color(0xFF6EE7B7),
+                              color: Colors.white,
                               fontWeight: FontWeight.bold,
                               fontSize: 14,
                             ),
@@ -252,7 +252,7 @@ class _CartPageState extends State<CartPage> {
           : Container(
               padding: const EdgeInsets.all(16),
               decoration: const BoxDecoration(
-                color: Color(0xFF1D0D3B),
+                color: Colors.brown,
                 border: Border(top: BorderSide(color: Colors.white12)),
               ),
               child: SafeArea(
@@ -291,7 +291,7 @@ class _CartPageState extends State<CartPage> {
                         if (mounted) setState(() {});
                       },
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF7C3AED),
+                        backgroundColor: Colors.brown,
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(
                           horizontal: 22,
